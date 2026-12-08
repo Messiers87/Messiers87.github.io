@@ -1,6 +1,6 @@
 # Sandeep Kumar Das · Portfolio
 
-Finally after years of procrastination, and my rotting figma design here it is live at **site → [messiers87.github.io](https://messiers87.github.io)**
+Finally after years of procrastination, and my rotting figma design with the help of claude we present here my first official portfolio **site → [messiers87.github.io](https://messiers87.github.io)**
 
 <!--
   TODO(you): 2–3 sentences in your own voice. Who you are, what you work on,
