@@ -5,6 +5,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Hourly rebuild so /status.json (the footer's "last active" time) stays fresh.
+  # (GitHub pauses scheduled runs if the repo has no activity for 60 days.)
+  schedule:
+    - cron: '17 * * * *' # minute 17 of every hour (off the busy :00 slot)
   workflow_dispatch:
 
 permissions:
@@ -26,6 +30,10 @@ jobs:
         uses: withastro/action@v5
         with:
           node-version: 22
+        env:
+          # Read-only token so the status light can see private-repo pushes.
+          # Optional: if the secret isn't set, the build uses public repos only.
+          GH_STATUS_TOKEN: ${{ secrets.GH_STATUS_TOKEN }}
 
   deploy:
     needs: build

@@ -1,12 +1,14 @@
 ---
 /**
- * Status light: a coloured dot + label, driven by public GitHub activity.
+ * Status light: a coloured dot + label, driven by GitHub activity.
  *
  * Server side (build time) we render the fallback from STATUS in site.ts.
- * Client side the <script> asks GitHub's public events API when you last did
- * something, then updates `data-state` and the label. No token needed: the API
- * allows 60 requests/hour per visitor, and the answer is cached for 10 minutes
- * in sessionStorage so moving between pages doesn't ask again.
+ * Client side the <script> combines two sources and uses the newer one:
+ *   1. /status.json  — last push to ANY repo, private included. Written at build
+ *                      time by src/pages/status.json.ts; refreshed hourly by CI.
+ *   2. GitHub's public events API — live, catches activity since the last build.
+ * The answer is cached for 10 minutes in sessionStorage so moving between pages
+ * doesn't ask again.
  *
  * Settings live in STATUS (src/config/site.ts).
  */
@@ -106,10 +108,29 @@ import { STATUS } from '@/config/site';
     return `${Math.floor(days / 7)}w ago`;
   }
 
+  /** Source 1: last push to any repo (private included), baked in at build time. */
+  async function fromBuild(): Promise<number | null> {
+    const res = await fetch('/status.json');
+    if (!res.ok) throw new Error(`status.json: HTTP ${res.status}`);
+    const { lastActive } = await res.json();
+    return lastActive ? Date.parse(lastActive) : null;
+  }
+
+  /** Source 2: latest public "work" event, live from GitHub. */
+  async function fromPublicEvents(user: string): Promise<number | null> {
+    const res = await fetch(`https://api.github.com/users/${user}/events/public?per_page=30`, {
+      headers: { Accept: 'application/vnd.github+json' },
+    });
+    if (!res.ok) throw new Error(`events: HTTP ${res.status}`); // rate-limited, user not found…
+    const events: { type: string; created_at: string }[] = await res.json();
+    const latest = events.find((event) => WORK_EVENTS.has(event.type)); // newest first
+    return latest ? Date.parse(latest.created_at) : null;
+  }
+
   /**
-   * Timestamp (ms) of the user's latest public "work" event.
-   * null      → request worked but no work events (GitHub only keeps 90 days)
-   * undefined → request failed; keep the fallback
+   * Timestamp (ms) of the newest activity from either source.
+   * null      → sources answered but found no activity
+   * undefined → both requests failed; keep the fallback
    */
   async function fetchLastActive(user: string): Promise<number | null | undefined> {
     const cached = sessionStorage.getItem(CACHE_KEY);
@@ -118,14 +139,13 @@ import { STATUS } from '@/config/site';
       if (Date.now() - savedAt < CACHE_MS) return at;
     }
 
-    const res = await fetch(`https://api.github.com/users/${user}/events/public?per_page=30`, {
-      headers: { Accept: 'application/vnd.github+json' },
-    });
-    if (!res.ok) return undefined; // rate-limited, user not found…
+    // allSettled: one source failing (e.g. GitHub rate limit) doesn't sink the other
+    const results = await Promise.allSettled([fromBuild(), fromPublicEvents(user)]);
+    const answered = results.filter((r) => r.status === 'fulfilled');
+    if (answered.length === 0) return undefined;
 
-    const events: { type: string; created_at: string }[] = await res.json();
-    const latest = events.find((event) => WORK_EVENTS.has(event.type)); // newest first
-    const at = latest ? Date.parse(latest.created_at) : null;
+    const times = answered.map((r) => r.value).filter((t): t is number => t !== null);
+    const at = times.length > 0 ? Math.max(...times) : null;
 
     sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at, savedAt: Date.now() }));
     return at;
@@ -150,7 +170,7 @@ import { STATUS } from '@/config/site';
       age < Number(activeHours) * HOUR ? 'online' : age < Number(awayDays) * 24 * HOUR ? 'away' : 'offline';
     el.dataset.state = state;
     label.textContent = state === 'online' ? `Active · ${timeAgo(age)}` : `Last active ${timeAgo(age)}`;
-    el.title = `Last public GitHub activity: ${new Date(at).toLocaleString()}`;
+    el.title = `Last GitHub activity: ${new Date(at).toLocaleString()}`;
   }
 
   document.querySelectorAll<HTMLElement>('[data-status]').forEach((el) => {

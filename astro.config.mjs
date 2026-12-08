@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig, envField, fontProviders } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -16,6 +16,17 @@ import rehypeKatex from 'rehype-katex';
 export default defineConfig({
   site: 'https://messiers87.github.io',
   output: 'static',
+
+  // Typed environment variables (astro:env). `secret` + `server` means the
+  // value can only be imported in build-time code (never shipped to browsers).
+  // GH_STATUS_TOKEN lets src/pages/status.json.ts see private-repo activity;
+  // in CI it comes from the repo secret of the same name. Optional: without it
+  // the status falls back to public repos only.
+  env: {
+    schema: {
+      GH_STATUS_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+    },
+  },
 
   // Markdown: `$…$` / `$$…$$` in notes is parsed by remark-math and rendered
   // to HTML by rehype-katex at build time (no client-side JS needed).
