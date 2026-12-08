@@ -1,4 +1,5 @@
 # Sandeep Kumar Das · Portfolio
+
 Finally after years of procrastination, and my rotting figma design here it is live at **site → [messiers87.github.io](https://messiers87.github.io)**
 
 <!--
@@ -37,14 +38,15 @@ npm run preview   # serve the build locally
 
 ## Adding content
 
-| To…                         | Edit                                           |
-| --------------------------- | ---------------------------------------------- |
-| write a note                | add `src/content/notes/<slug>.md`              |
-| add or edit a project       | `src/content/projects/<slug>.md`               |
-| change email / social links | `src/config/site.ts`                           |
-| change colours or spacing   | `src/styles/tokens.css`                        |
-| update the CV               | replace `public/cv.pdf`                        |
-| turn off the cursor buddy   | `FEATURES.cursorBuddy` in `src/config/site.ts` |
+| To…                               | Edit                                           |
+| --------------------------------- | ---------------------------------------------- |
+| write a note                      | add `src/content/notes/<slug>.md`              |
+| add or edit a project             | `src/content/projects/<slug>.md`               |
+| change email / social links       | `src/config/site.ts`                           |
+| change colours or spacing         | `src/styles/tokens.css`                        |
+| update the CV                     | replace `public/cv.pdf`                        |
+| turn off the cursor buddy         | `FEATURES.cursorBuddy` in `src/config/site.ts` |
+| tune or turn off the status light | `STATUS` in `src/config/site.ts`               |
 
 Frontmatter is validated by `src/content.config.ts`, so a missing or misspelt field fails the build
 with a message pointing at the file.
@@ -80,5 +82,6 @@ Every push to `main` builds the site and publishes it with `.github/workflows/de
 - GitHub: [@Messiers87](https://github.com/Messiers87) · X: [@Messiers87](https://x.com/Messiers87)
 
 ## License
+
 @ Sandeep Kumar Das, all rights reserved.
 <!-- TODO(you): pick one (see the guide in chat) and add a LICENSE file. -->

@@ -1,0 +1,159 @@
+---
+/**
+ * Status light: a coloured dot + label, driven by public GitHub activity.
+ *
+ * Server side (build time) we render the fallback from STATUS in site.ts.
+ * Client side the <script> asks GitHub's public events API when you last did
+ * something, then updates `data-state` and the label. No token needed: the API
+ * allows 60 requests/hour per visitor, and the answer is cached for 10 minutes
+ * in sessionStorage so moving between pages doesn't ask again.
+ *
+ * Settings live in STATUS (src/config/site.ts).
+ */
+import { STATUS } from '@/config/site';
+---
+
+<span
+  class="status"
+  data-status
+  data-state={STATUS.state}
+  data-github-user={STATUS.githubUser}
+  data-active-hours={STATUS.activeWithinHours}
+  data-away-days={STATUS.awayWithinDays}
+>
+  <span class="status__dot" aria-hidden="true"></span>
+  <span data-status-label>{STATUS.label}</span>
+</span>
+
+<style>
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .status[data-state='online'] {
+    --dot: var(--color-green);
+  }
+  .status[data-state='away'] {
+    --dot: var(--color-orange);
+  }
+  .status[data-state='offline'] {
+    --dot: #6b6b6b;
+  }
+  .status__dot {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--dot);
+    box-shadow: 0 0 8px var(--dot);
+    transition: background-color 0.3s;
+  }
+  /* "Live" ripple: a copy of the dot that grows and fades, on repeat. */
+  .status[data-state='online'] .status__dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--dot);
+    animation: status-ping 1.8s ease-out infinite;
+  }
+  @keyframes status-ping {
+    from {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    to {
+      transform: scale(2.8);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .status__dot::after {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  type State = 'online' | 'away' | 'offline';
+
+  const CACHE_KEY = 'status:last-active';
+  const CACHE_MS = 10 * 60 * 1000; // 10 minutes
+  const HOUR = 60 * 60 * 1000;
+
+  /** Event types that count as "working" (starring or forking a repo doesn't). */
+  const WORK_EVENTS = new Set([
+    'PushEvent',
+    'CreateEvent',
+    'PullRequestEvent',
+    'PullRequestReviewEvent',
+    'IssuesEvent',
+    'IssueCommentEvent',
+    'ReleaseEvent',
+  ]);
+
+  /** "just now", "25m ago", "3h ago", "4d ago", "2w ago" */
+  function timeAgo(ms: number): string {
+    const minutes = Math.floor(ms / 60_000);
+    if (minutes < 1) return 'just now';
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 14) return `${days}d ago`;
+    return `${Math.floor(days / 7)}w ago`;
+  }
+
+  /**
+   * Timestamp (ms) of the user's latest public "work" event.
+   * null      → request worked but no work events (GitHub only keeps 90 days)
+   * undefined → request failed; keep the fallback
+   */
+  async function fetchLastActive(user: string): Promise<number | null | undefined> {
+    const cached = sessionStorage.getItem(CACHE_KEY);
+    if (cached) {
+      const { at, savedAt } = JSON.parse(cached);
+      if (Date.now() - savedAt < CACHE_MS) return at;
+    }
+
+    const res = await fetch(`https://api.github.com/users/${user}/events/public?per_page=30`, {
+      headers: { Accept: 'application/vnd.github+json' },
+    });
+    if (!res.ok) return undefined; // rate-limited, user not found…
+
+    const events: { type: string; created_at: string }[] = await res.json();
+    const latest = events.find((event) => WORK_EVENTS.has(event.type)); // newest first
+    const at = latest ? Date.parse(latest.created_at) : null;
+
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at, savedAt: Date.now() }));
+    return at;
+  }
+
+  async function updateStatus(el: HTMLElement) {
+    const { githubUser, activeHours, awayDays } = el.dataset;
+    if (!githubUser) return;
+
+    const at = await fetchLastActive(githubUser);
+    if (at === undefined) return;
+
+    const label = el.querySelector('[data-status-label]')!;
+    if (at === null) {
+      el.dataset.state = 'offline';
+      label.textContent = 'Offline';
+      return;
+    }
+
+    const age = Date.now() - at;
+    const state: State =
+      age < Number(activeHours) * HOUR ? 'online' : age < Number(awayDays) * 24 * HOUR ? 'away' : 'offline';
+    el.dataset.state = state;
+    label.textContent = state === 'online' ? `Active · ${timeAgo(age)}` : `Last active ${timeAgo(age)}`;
+    el.title = `Last public GitHub activity: ${new Date(at).toLocaleString()}`;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-status]').forEach((el) => {
+    updateStatus(el).catch(() => {}); // offline / blocked → fallback stays as rendered
+  });
+</script>

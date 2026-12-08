@@ -54,15 +54,22 @@ export const SOCIAL_LINKS = [
 ] as const;
 
 /**
- * Status light in the footer's bottom bar.
- *  - `state` picks the colour: online = pulsing green, away = orange, offline = grey.
- *  - It's static for now. A future script only has to set `data-state` on the
- *    `[data-status]` element and the text of `[data-status-label]`.
+ * Status light in the footer's bottom bar (src/components/ui/StatusLight.astro).
+ *
+ * In the browser it reads your public GitHub activity and picks a state:
+ *   last activity < activeWithinHours → online  (pulsing green) "Active · 3h ago"
+ *   last activity < awayWithinDays    → away    (orange)        "Last active 4d ago"
+ *   older                             → offline (grey)          "Last active 3w ago"
+ * `state` + `label` are shown until the check finishes, and kept if it fails.
+ * Set `githubUser` to '' to switch the live check off.
  */
 export type StatusState = 'online' | 'away' | 'offline';
-export const STATUS: { state: StatusState; label: string } = {
-  state: 'online',
+export const STATUS = {
+  state: 'online' as StatusState,
   label: 'Active',
+  githubUser: 'Messiers87',
+  activeWithinHours: 24,
+  awayWithinDays: 7,
 };
 
 /** Optional site features. Set to `false` to switch one off everywhere. */
