@@ -1,0 +1,187 @@
+---
+/**
+ * Large featured-project card: full-bleed cover image, frosted-glass info
+ * panel on the left, round glass action buttons top-right.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import type { Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+}
+
+const { title, summary, tags, cover, repo, demo } = Astro.props.project.data;
+---
+
+<article class="feature" style={cover ? `--cover: url('${cover}')` : undefined}>
+  <div class="feature__glass" aria-hidden="true"></div>
+
+  <div class="feature__actions">
+    {repo && (
+      <a
+        class="glass-btn"
+        href={repo}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${title} source on GitHub`}
+      >
+        <Icon name="github" size={28} />
+      </a>
+    )}
+    {demo && (
+      <a
+        class="glass-btn"
+        href={demo}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${title} live demo`}
+      >
+        <Icon name="external-link" size={26} />
+      </a>
+    )}
+  </div>
+
+  <div class="feature__info">
+    <h3 class="feature__title">{title}</h3>
+    <p class="feature__summary">{summary}</p>
+    {tags.length > 0 && (
+      <ul class="tags">
+        {tags.map((tag) => (
+          <li class="tag">{tag}</li>
+        ))}
+      </ul>
+    )}
+  </div>
+</article>
+
+<style>
+  .feature {
+    position: relative;
+    width: 100%;
+    max-width: 1170px;
+    aspect-ratio: 1170 / 502;
+    border: 2px solid var(--color-white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.1) var(--cover, none) center / cover no-repeat;
+    transition:
+      transform 0.25s var(--ease),
+      box-shadow 0.25s;
+  }
+  .feature:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(61, 207, 145, 0.15);
+  }
+
+  /* Frosted panel behind the text (left 34% of the card) */
+  .feature__glass {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 34.36%;
+    background: rgba(40, 36, 34, 0.35);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-right: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  .feature__info {
+    position: absolute;
+    left: 1.71%;
+    top: 15.54%;
+    bottom: 4.78%;
+    width: 34%;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 1.4vw, 20px);
+  }
+  .feature__title {
+    max-width: 370px;
+    font-size: clamp(22px, 2.45vw, 36px);
+    font-weight: 500;
+    line-height: 1.28;
+  }
+  .feature__summary {
+    max-width: 324px;
+    font-size: clamp(14px, 1.36vw, 20px);
+    line-height: 1.3;
+    opacity: 0.9;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 10px 0;
+    list-style: none;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    min-width: 88px;
+    padding: 0 12px;
+    background: var(--color-btn-dark);
+    color: var(--color-green);
+    border: 1px solid var(--color-green);
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: 400;
+  }
+
+  /* ---------- Glassmorphism action buttons ---------- */
+  .feature__actions {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    gap: 13px;
+  }
+  .glass-btn {
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    color: var(--color-white);
+    /* glass = translucent fill + background blur + light edge + soft inner highlight */
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.06));
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.5),
+      0 8px 24px rgba(0, 0, 0, 0.35);
+    transition:
+      transform 0.15s var(--ease),
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .glass-btn:hover {
+    transform: scale(1.08);
+    color: var(--color-green);
+    border-color: rgba(61, 207, 145, 0.7);
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
+  @media (max-width: 900px) {
+    .feature {
+      aspect-ratio: auto;
+      min-height: 560px;
+      background-position: 70% center;
+    }
+    .feature__glass {
+      width: 100%;
+      max-width: 440px;
+    }
+    .feature__info {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      max-width: 440px;
+      padding: 96px 24px 24px;
+    }
+  }
+</style>

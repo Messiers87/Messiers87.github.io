@@ -1,0 +1,31 @@
+---
+/** GitHub Pages serves dist/404.html for any unknown URL. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+---
+
+<BaseLayout title="Page not found">
+  <section class="screen not-found">
+    <div class="container">
+      <p class="not-found__code">404</p>
+      <h1 class="not-found__title">This page fell past the event horizon.</h1>
+      <Button href="/">Back home</Button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    justify-content: center;
+  }
+  .not-found__code {
+    color: var(--color-green);
+    font-size: 32px;
+  }
+  .not-found__title {
+    margin: 16px 0 32px;
+    font-family: var(--font-display);
+    font-size: clamp(32px, 4.9vw, 64px);
+    letter-spacing: -0.02em;
+  }
+</style>

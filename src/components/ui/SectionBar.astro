@@ -1,0 +1,39 @@
+---
+/**
+ * The 67px header bar at the top of every section.
+ *
+ * The title sits inside `.container`, the same wrapper used by the nav and by
+ * each section's body, so all left edges line up on the shared `--inset`.
+ * (In the old index.html each bar had its own padding: 72/36/106px.)
+ */
+interface Props {
+  title: string;
+  /** id of the heading, so the parent <section> can use aria-labelledby */
+  id?: string;
+}
+
+const { title, id } = Astro.props;
+---
+
+<div class="bar">
+  <div class="container">
+    <h2 id={id} class="bar__title">
+      {title}
+    </h2>
+  </div>
+</div>
+
+<style>
+  .bar {
+    display: flex;
+    align-items: center;
+    min-height: var(--bar-height);
+    /* Top border replaces the old light-blue gutter as the divider between sections */
+    border-top: 1px solid var(--color-green);
+    border-bottom: 1px solid var(--color-green);
+  }
+  .bar__title {
+    font-size: clamp(22px, 2.2vw, 32px);
+    font-weight: 500;
+  }
+</style>

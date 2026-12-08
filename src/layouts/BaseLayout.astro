@@ -1,0 +1,56 @@
+---
+/**
+ * Base HTML shell shared by every page: <head>, fonts, global CSS, nav, footer.
+ *
+ * Usage:
+ *   <BaseLayout title="Notes" description="…">…page content…</BaseLayout>
+ */
+import { Font } from 'astro:assets';
+import Nav from '@/components/layout/Nav.astro';
+import Footer from '@/components/layout/Footer.astro';
+import CursorBuddy from '@/components/fun/CursorBuddy.astro';
+import { FEATURES, SITE } from '@/config/site';
+import '@/styles/global.css';
+
+interface Props {
+  /** Page title; the site title is appended automatically. Omit on the homepage. */
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/images/avatar.png', Astro.site)} />
+
+    <Font cssVariable="--font-grotesk" preload />
+    <Font cssVariable="--font-inter" preload />
+
+    <!-- Lets individual pages add extra <head> tags (e.g. KaTeX CSS on notes) -->
+    <slot name="head" />
+  </head>
+  <body>
+    <Nav />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+    {FEATURES.cursorBuddy && <CursorBuddy />}
+  </body>
+</html>

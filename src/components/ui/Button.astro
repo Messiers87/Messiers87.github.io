@@ -1,0 +1,78 @@
+---
+/**
+ * Button-styled control.
+ *
+ *  - With `href`    → renders <a> (navigation). External links open in a new tab.
+ *  - Without `href` → renders <button type="button"> (an action handled by JS).
+ *
+ * Variants (from Figma):
+ *  - primary:   solid green
+ *  - secondary: dark fill, 1px green outline, inverts on hover
+ *
+ * Any extra attributes (target, aria-*, data-*) are passed straight through.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { isExternal } from '@/lib/format';
+
+type Props = (HTMLAttributes<'a'> | HTMLAttributes<'button'>) & {
+  href?: string;
+  variant?: 'primary' | 'secondary';
+};
+
+const { href, variant = 'primary', class: className, ...rest } = Astro.props;
+const classes = ['btn', `btn--${variant}`, className];
+const external = href ? isExternal(href) : false;
+---
+
+{href ? (
+  <a
+    class:list={classes}
+    href={href}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener noreferrer' : undefined}
+    {...rest}
+  >
+    <slot />
+  </a>
+) : (
+  <button type="button" class:list={classes} {...rest}>
+    <slot />
+  </button>
+)}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(200px, 21.2vw, 311px);
+    height: clamp(56px, 5.5vw, 81px);
+    font-size: clamp(20px, 2.18vw, 32px);
+    transition:
+      transform 0.15s var(--ease),
+      filter 0.15s,
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn--primary {
+    background: var(--color-green);
+    color: var(--color-white);
+  }
+  .btn--primary:hover {
+    filter: brightness(1.08);
+  }
+
+  .btn--secondary {
+    background: var(--color-btn-dark);
+    color: var(--color-green);
+    border: 1px solid var(--color-green);
+  }
+  .btn--secondary:hover {
+    background: var(--color-green);
+    color: var(--color-btn-dark);
+  }
+</style>

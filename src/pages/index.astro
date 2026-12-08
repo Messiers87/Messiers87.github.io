@@ -1,0 +1,30 @@
+---
+/**
+ * Homepage. Each file in src/pages/ becomes a route (index.astro → "/").
+ *
+ * The code between the --- fences runs at BUILD time only; nothing here is
+ * shipped to the browser. Pages fetch data and pass it down as props, so the
+ * section components stay simple, presentational and reusable.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/sections/Hero.astro';
+import FeaturedSection from '@/components/sections/FeaturedSection.astro';
+import ProjectsSection from '@/components/sections/ProjectsSection.astro';
+import NotesSection from '@/components/sections/NotesSection.astro';
+import { getFeaturedProject, getNotes, getProjects } from '@/lib/content';
+
+const HOMEPAGE_PROJECT_COUNT = 3;
+const HOMEPAGE_NOTE_COUNT = 5;
+
+const featured = await getFeaturedProject();
+// The featured project also appears as a regular card (it is Project 1).
+const projects = (await getProjects()).slice(0, HOMEPAGE_PROJECT_COUNT);
+const notes = (await getNotes()).slice(0, HOMEPAGE_NOTE_COUNT);
+---
+
+<BaseLayout>
+  <Hero />
+  {featured && <FeaturedSection project={featured} />}
+  <ProjectsSection projects={projects} />
+  <NotesSection notes={notes} />
+</BaseLayout>

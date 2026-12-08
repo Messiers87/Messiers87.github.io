@@ -1,0 +1,222 @@
+---
+/**
+ * Site footer (id="contact"): collaboration CTA, explore/social links, legal bar.
+ */
+import CopyEmailButton from '@/components/ui/CopyEmailButton.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { CONTACT, FOOTER_LINKS, SOCIAL_LINKS } from '@/config/site';
+import { isExternal } from '@/lib/format';
+
+const mailto = `mailto:${CONTACT.email}`;
+const year = new Date().getFullYear();
+---
+
+<footer class="footer" id="contact">
+  <div class="footer__box">
+    <div class="cta">
+      <h2 class="cta__title">
+        Like what you see? Reach out via email to <a href={mailto}>collaborate</a>!
+      </h2>
+      <CopyEmailButton email={CONTACT.email} class="cta__button" />
+    </div>
+
+    <div class="footer__bottom">
+      <div>
+        <div class="footer__row">
+          <h3 class="footer__heading">Explore</h3>
+          <ul class="footer__links">
+            {FOOTER_LINKS.map(({ href, label }) => (
+              <li>
+                <a href={href}>{label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="footer__row footer__row--socials">
+          <h3 class="footer__heading">Socials</h3>
+          <ul class="footer__socials">
+            {SOCIAL_LINKS.map(({ label, href, icon, color }) => (
+              <li>
+                <a
+                  class="social"
+                  href={href}
+                  aria-label={label}
+                  style={`--social-color: ${color}`}
+                  target={isExternal(href) ? '_blank' : undefined}
+                  rel={isExternal(href) ? 'noopener noreferrer' : undefined}
+                >
+                  <Icon name={icon} size={40} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <p class="footer__name">
+        Sandeep
+        <br />
+        Kumar Das.
+      </p>
+    </div>
+  </div>
+
+  <div class="legal">
+    <div class="container legal__inner">
+      <span>@ {year} | Created with love by Me!</span>
+      <span>Active</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--color-bg);
+    padding-top: 70px;
+    display: flex;
+    flex-direction: column;
+    gap: 100px;
+    align-items: center;
+  }
+  .footer__box {
+    width: calc(100% - 20px);
+    max-width: 1429px;
+  }
+
+  /* ---------- CTA ---------- */
+  .cta {
+    min-height: 392px;
+    border: 1px solid var(--color-white);
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--color-bg) url('/images/footer-grid.png') center / cover no-repeat;
+    padding: 53px clamp(20px, 8.6vw, 125px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+  .cta__title {
+    font-size: clamp(28px, 3.27vw, 48px);
+    font-weight: 700;
+    line-height: 1.28;
+    max-width: 712px;
+  }
+  .cta__title a {
+    color: var(--color-green);
+    text-decoration: underline;
+  }
+  /* :global() is needed because the class is applied inside <Button>, whose
+     markup belongs to a different component scope. */
+  .cta :global(.cta__button) {
+    width: clamp(220px, 23.2vw, 341px);
+    height: 79px;
+    font-size: clamp(24px, 2.45vw, 36px);
+  }
+
+  /* ---------- Bottom box ---------- */
+  .footer__bottom {
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-white);
+    border-top: 0;
+    border-radius: 0 0 var(--radius) var(--radius);
+    min-height: 227px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 32px;
+    padding: 45px clamp(20px, 7.5vw, 119px) 45px clamp(20px, 7.5vw, 109px);
+  }
+  .footer__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+  }
+  .footer__heading {
+    width: 175px;
+    flex-shrink: 0;
+    font-size: clamp(26px, 2.45vw, 36px);
+    font-weight: 700;
+  }
+  .footer__links,
+  .footer__socials {
+    display: flex;
+    align-items: center;
+    list-style: none;
+  }
+  .footer__links a {
+    display: inline-block;
+    font-size: clamp(16px, 1.63vw, 24px);
+    padding-right: 10px;
+    transition: color 0.2s;
+  }
+  .footer__links a:hover {
+    color: var(--color-green);
+  }
+  .footer__socials {
+    gap: 45px;
+  }
+  .social {
+    display: block;
+    color: var(--social-color);
+    transition:
+      transform 0.15s var(--ease),
+      filter 0.15s;
+  }
+  .social:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.15) drop-shadow(0 4px 12px var(--social-color));
+  }
+  .footer__name {
+    font-size: clamp(32px, 3.27vw, 48px);
+    font-weight: 700;
+    line-height: 1.28;
+  }
+
+  /* ---------- Legal bar (full-bleed; text aligned to the shared inset) ---------- */
+  .legal {
+    width: 100%;
+    background: var(--color-bg-deep);
+    font-size: clamp(16px, 1.63vw, 24px);
+  }
+  .legal__inner {
+    min-height: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    padding-block: 14px;
+  }
+
+  @media (max-width: 900px) {
+    .footer__bottom > div {
+      width: 100%;
+      min-width: 0;
+    }
+    .footer__row {
+      flex-wrap: wrap;
+    }
+    .legal__inner {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 4px;
+    }
+  }
+  @media (max-width: 520px) {
+    .footer__socials {
+      gap: 20px;
+    }
+    .footer__links {
+      flex-wrap: wrap;
+    }
+    .footer__row--socials .footer__heading {
+      width: auto;
+    }
+    .footer__row:not(.footer__row--socials) .footer__heading {
+      width: 100%;
+    }
+  }
+</style>

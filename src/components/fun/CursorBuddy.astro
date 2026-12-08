@@ -1,0 +1,175 @@
+---
+/**
+ * CursorBuddy — a little crewmate that trots after the mouse pointer.
+ *
+ * How it works
+ *  - The buddy is a fixed-position, non-interactive SVG (pointer-events: none),
+ *    so it never blocks clicks or text selection.
+ *  - On every `pointermove` we store the target position; a requestAnimationFrame
+ *    loop eases the buddy towards it (linear interpolation), which gives the
+ *    "dragged along on a string" lag.
+ *  - Horizontal velocity decides which way it faces and how far it leans;
+ *    while moving it gets `is-walking`, which animates the legs in CSS.
+ *  - The loop stops as soon as the buddy catches up, so an idle page costs
+ *    nothing.
+ *
+ * It only runs for a real mouse (`pointer: fine`) and stays off when the
+ * visitor prefers reduced motion. Toggle it site-wide with
+ * FEATURES.cursorBuddy in src/config/site.ts.
+ */
+interface Props {
+  /** Suit colour. */
+  color?: string;
+}
+
+const { color = '#ff5a6e' } = Astro.props;
+---
+
+<div class="buddy" aria-hidden="true" data-cursor-buddy style={`--suit: ${color}`}>
+  <div class="buddy__sprite">
+    <svg viewBox="0 0 44 50" width="34" height="38">
+      <g stroke="#0d0a09" stroke-width="2.5" stroke-linejoin="round">
+        <!-- backpack -->
+        <rect x="2" y="16" width="9" height="19" rx="3.5" class="buddy__shade"></rect>
+        <!-- legs (behind the body so the joint is hidden) -->
+        <rect x="9" y="33" width="11" height="13" rx="4" class="buddy__leg buddy__leg--back"></rect>
+        <rect x="25" y="33" width="11" height="13" rx="4" class="buddy__leg buddy__leg--front"></rect>
+        <!-- body -->
+        <path d="M8 17C8 8 14 2.5 22.5 2.5S37 8 37 17v20H8Z" class="buddy__suit"></path>
+        <!-- visor -->
+        <rect x="20" y="9" width="20" height="12" rx="6" fill="#9fdcf2"></rect>
+      </g>
+      <!-- visor highlight -->
+      <rect x="27" y="11.5" width="9" height="3.5" rx="1.75" fill="#ffffff" opacity="0.85"></rect>
+    </svg>
+  </div>
+</div>
+
+<style>
+  .buddy {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    will-change: transform;
+  }
+  .buddy.is-visible {
+    opacity: 1;
+  }
+
+  .buddy__sprite {
+    /* --facing (1 | -1) and --lean (deg) are set from the script */
+    transform: scaleX(var(--facing, 1)) rotate(var(--lean, 0deg));
+    transform-origin: 50% 90%;
+    filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35));
+  }
+  .buddy__sprite svg {
+    display: block;
+  }
+
+  .buddy__suit,
+  .buddy__leg {
+    fill: var(--suit);
+  }
+  .buddy__shade {
+    fill: color-mix(in srgb, var(--suit) 70%, #000);
+  }
+  .buddy__leg--back {
+    fill: color-mix(in srgb, var(--suit) 80%, #000);
+  }
+
+  /* Walking: legs swing out of phase, body bobs */
+  .buddy__leg {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+  }
+  .buddy.is-walking .buddy__leg--front {
+    animation: buddy-step 0.32s ease-in-out infinite alternate;
+  }
+  .buddy.is-walking .buddy__leg--back {
+    animation: buddy-step 0.32s ease-in-out infinite alternate-reverse;
+  }
+  .buddy.is-walking svg {
+    animation: buddy-bob 0.16s ease-in-out infinite alternate;
+  }
+
+  @keyframes buddy-step {
+    from {
+      transform: translateY(-2px) rotate(-14deg);
+    }
+    to {
+      transform: translateY(0) rotate(14deg);
+    }
+  }
+  @keyframes buddy-bob {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-2px);
+    }
+  }
+</style>
+
+<script>
+  /** How quickly the buddy catches up each frame (0–1). Lower = lazier. */
+  const FOLLOW = 0.14;
+  /** Resting spot relative to the pointer tip, so the cursor stays visible. */
+  const OFFSET_X = 16;
+  const OFFSET_Y = 14;
+  /** Lean per pixel of horizontal lag, and the maximum lean. */
+  const LEAN_PER_PX = 0.35;
+  const MAX_LEAN_DEG = 16;
+  /** Below this distance (px) the buddy counts as "arrived". */
+  const SETTLE_PX = 0.4;
+
+  const buddy = document.querySelector<HTMLElement>('[data-cursor-buddy]');
+  const sprite = buddy?.querySelector<HTMLElement>('.buddy__sprite');
+  const hasMouse = window.matchMedia('(pointer: fine)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (buddy && sprite && hasMouse && !reducedMotion) {
+    const target = { x: 0, y: 0 };
+    const pos = { x: 0, y: 0 };
+    let facing = 1;
+    let frame = 0;
+
+    const render = () => {
+      const dx = target.x - pos.x;
+      const dy = target.y - pos.y;
+      pos.x += dx * FOLLOW;
+      pos.y += dy * FOLLOW;
+
+      if (Math.abs(dx) > 1) facing = dx > 0 ? 1 : -1;
+      const lean = Math.min(Math.abs(dx) * LEAN_PER_PX, MAX_LEAN_DEG);
+
+      buddy.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+      sprite.style.setProperty('--facing', String(facing));
+      sprite.style.setProperty('--lean', `${lean}deg`);
+
+      const moving = Math.hypot(dx, dy) > SETTLE_PX;
+      buddy.classList.toggle('is-walking', moving);
+      frame = moving ? requestAnimationFrame(render) : 0;
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      target.x = event.clientX + OFFSET_X;
+      target.y = event.clientY + OFFSET_Y;
+
+      if (!buddy.classList.contains('is-visible')) {
+        // First appearance (or re-entering the window): start right at the pointer
+        pos.x = target.x;
+        pos.y = target.y;
+        buddy.classList.add('is-visible');
+      }
+      if (!frame) frame = requestAnimationFrame(render);
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => buddy.classList.remove('is-visible'));
+  }
+</script>

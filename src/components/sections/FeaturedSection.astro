@@ -1,0 +1,28 @@
+---
+import SectionBar from '@/components/ui/SectionBar.astro';
+import FeaturedCard from '@/components/cards/FeaturedCard.astro';
+import type { Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<section class="screen" id="featured" aria-labelledby="featured-title">
+  <SectionBar title="Featured Project" id="featured-title" />
+  <div class="container featured__body">
+    <FeaturedCard project={project} />
+  </div>
+</section>
+
+<style>
+  .featured__body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: 40px;
+  }
+</style>

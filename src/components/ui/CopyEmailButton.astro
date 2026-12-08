@@ -1,0 +1,93 @@
+---
+/**
+ * "Connect" button that copies the email address to the clipboard, like the
+ * copy button on a code block. The icon swaps copy → check and the label reads
+ * "Copied!" for a moment; screen readers hear the same via a live region.
+ *
+ * If the Clipboard API is unavailable (old browser, insecure context), it falls
+ * back to opening the visitor's email app with a mailto: link.
+ */
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  email: string;
+  label?: string;
+  class?: string;
+}
+
+const { email, label = 'Connect', class: className } = Astro.props;
+---
+
+<div class="copy-email">
+  <Button
+    variant="secondary"
+    class={className}
+    data-copy-email={email}
+    data-label={label}
+    title={`Copy ${email}`}
+    aria-label={`${label}: copy email address ${email}`}
+  >
+    <span class="copy-email__text" data-copy-label>
+      {label}
+    </span>
+    <span class="copy-email__icon copy-email__icon--copy">
+      <Icon name="copy" size={26} />
+    </span>
+    <span class="copy-email__icon copy-email__icon--check">
+      <Icon name="check" size={26} strokeWidth={2.5} />
+    </span>
+  </Button>
+  <span class="visually-hidden" role="status" data-copy-status></span>
+</div>
+
+<style>
+  .copy-email {
+    display: contents;
+  }
+  .copy-email__text {
+    margin-right: 14px;
+  }
+  .copy-email__icon {
+    display: inline-flex;
+  }
+  /* The <button> belongs to <Button>'s scope, so its state is matched with :global() */
+  .copy-email__icon--check,
+  :global([data-copied]) .copy-email__icon--copy {
+    display: none;
+  }
+  :global([data-copied]) .copy-email__icon--check {
+    display: inline-flex;
+  }
+</style>
+
+<script>
+  const RESET_AFTER_MS = 2000;
+
+  document.querySelectorAll<HTMLButtonElement>('button[data-copy-email]').forEach((button) => {
+    const email = button.dataset.copyEmail ?? '';
+    const label = button.querySelector<HTMLElement>('[data-copy-label]');
+    const status = button.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+    let resetTimer: number | undefined;
+
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(email);
+      } catch {
+        window.location.href = `mailto:${email}`;
+        return;
+      }
+
+      button.dataset.copied = '';
+      if (label) label.textContent = 'Copied!';
+      if (status) status.textContent = `Email address ${email} copied to clipboard`;
+
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        delete button.dataset.copied;
+        if (label) label.textContent = button.dataset.label ?? '';
+        if (status) status.textContent = '';
+      }, RESET_AFTER_MS);
+    });
+  });
+</script>

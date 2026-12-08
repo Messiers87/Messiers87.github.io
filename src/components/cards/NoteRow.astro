@@ -1,0 +1,54 @@
+---
+/** One row of the Notes list: `[MM.YYYY]` date column + description. */
+import type { Note } from '@/lib/content';
+import { formatNoteDate } from '@/lib/format';
+
+interface Props {
+  note: Note;
+}
+
+const { note } = Astro.props;
+---
+
+<a class="note" href={`/notes/${note.id}/`}>
+  <time class="note__date" datetime={note.data.date.toISOString()}>
+    {formatNoteDate(note.data.date)}
+  </time>
+  <span class="note__desc">{note.data.description}</span>
+</a>
+
+<style>
+  .note {
+    display: flex;
+    align-items: center;
+    min-height: 75px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-green);
+    color: var(--color-green);
+    font-size: clamp(18px, 2.18vw, 32px);
+    transition: background-color 0.2s;
+  }
+  .note:hover {
+    background: rgba(61, 207, 145, 0.06);
+  }
+  .note__date {
+    width: 209px;
+    flex-shrink: 0;
+    text-align: center;
+  }
+  .note__desc {
+    width: 685px;
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .note__date {
+      width: 130px;
+      text-align: left;
+    }
+    .note__desc {
+      width: auto;
+      text-align: left;
+    }
+  }
+</style>

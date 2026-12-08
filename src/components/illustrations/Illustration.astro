@@ -1,0 +1,26 @@
+---
+/**
+ * Renders an illustration by key. The keys are the `illustration` values
+ * allowed in project frontmatter (see registry.ts).
+ *
+ * To add one: create the .astro file, add it to this map and to registry.ts.
+ */
+import BlackHole from './BlackHole.astro';
+import BinaryPulsar from './BinaryPulsar.astro';
+import IsolatedPulsar from './IsolatedPulsar.astro';
+import type { IllustrationName } from './registry';
+
+interface Props {
+  name: IllustrationName;
+}
+
+const COMPONENTS = {
+  blackhole: BlackHole,
+  'binary-pulsar': BinaryPulsar,
+  'isolated-pulsar': IsolatedPulsar,
+} satisfies Record<Props['name'], unknown>;
+
+const Component = COMPONENTS[Astro.props.name];
+---
+
+<Component />

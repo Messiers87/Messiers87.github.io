@@ -1,0 +1,92 @@
+---
+/** Landing section: intro text, CTA buttons and avatar. */
+import Button from '@/components/ui/Button.astro';
+import { SITE } from '@/config/site';
+---
+
+<header class="hero screen" id="home">
+  <div class="container hero__inner">
+    <div class="hero__text">
+      <p class="hero__intro">I'm Sandeep Kumar Das, and I enjoy</p>
+      <h1 class="hero__title">Exploring spacetime through computation</h1>
+      <p class="hero__role">Physics Undergraduate</p>
+      <div class="hero__actions">
+        <Button href="/#projects">Projects ↗</Button>
+        <Button href={SITE.cvUrl} variant="secondary" target="_blank" rel="noopener">
+          Curriculm vitae
+        </Button>
+      </div>
+    </div>
+
+    <img
+      class="hero__avatar"
+      src="/images/avatar.png"
+      width="404"
+      height="404"
+      alt="Portrait of Sandeep Kumar Das"
+      fetchpriority="high"
+    />
+  </div>
+</header>
+
+<style>
+  .hero {
+    background: var(--color-bg);
+    justify-content: center;
+  }
+  .hero__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 49px;
+  }
+  .hero__text {
+    max-width: 848px;
+  }
+  .hero__intro {
+    font-size: clamp(20px, 2.45vw, 36px);
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+  .hero__title {
+    max-width: 764px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(38px, 4.9vw, 72px);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+  .hero__role {
+    margin: 28px 0 32px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(26px, 3.27vw, 48px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  .hero__avatar {
+    flex-shrink: 0;
+    width: clamp(220px, 27.5vw, 404px);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    /* Pink ring with a small gap, contrasting with the green accent */
+    outline: 4px solid var(--color-pink);
+    outline-offset: 10px;
+    margin: 14px; /* keeps the ring (4px + 10px offset) inside the layout box */
+  }
+
+  @media (max-width: 900px) {
+    .hero__inner {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      padding-block: 48px;
+    }
+  }
+</style>

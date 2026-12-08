@@ -1,0 +1,34 @@
+---
+/** "/projects/" — every published project (featured one included). */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionBar from '@/components/ui/SectionBar.astro';
+import ProjectCard from '@/components/cards/ProjectCard.astro';
+import { getProjects } from '@/lib/content';
+
+const projects = await getProjects();
+---
+
+<BaseLayout title="Projects" description="Projects by Sandeep Kumar Das.">
+  <section class="screen" aria-labelledby="projects-title">
+    <SectionBar title="Projects" id="projects-title" />
+    <div class="container page-body">
+      {projects.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 361px));
+    justify-content: center;
+    gap: 50px;
+    padding-block: 62px;
+  }
+  /* Cards are flex items on the homepage; in a grid they just fill their cell */
+  .page-body > :global(.card) {
+    max-width: none;
+  }
+</style>

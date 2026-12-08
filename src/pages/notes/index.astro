@@ -1,0 +1,29 @@
+---
+/** "/notes/" — every published note, newest first. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionBar from '@/components/ui/SectionBar.astro';
+import NoteRow from '@/components/cards/NoteRow.astro';
+import { getNotes } from '@/lib/content';
+
+const notes = await getNotes();
+---
+
+<BaseLayout title="Notes" description="Notes and write-ups by Sandeep Kumar Das.">
+  <section class="screen" aria-labelledby="notes-title">
+    <SectionBar title="Notes & WriteUp" id="notes-title" />
+    <div class="container page-body">
+      {notes.map((note) => (
+        <NoteRow note={note} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-block: 40px;
+  }
+</style>

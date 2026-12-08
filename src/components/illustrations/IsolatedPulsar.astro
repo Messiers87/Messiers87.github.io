@@ -1,0 +1,31 @@
+---
+/**
+ * Sticker illustration: a lone pulsar — tilted magnetic axis, lighthouse
+ * beams and dipole field loops. See BlackHole.astro for the sticker technique.
+ */
+---
+
+<svg viewBox="0 0 200 200" role="img" aria-label="Isolated pulsar illustration">
+  <defs>
+    <g id="ill-isolated-pulsar">
+      <!-- beams along the magnetic axis -->
+      <polygon points="100,100 78,22 122,22" fill="#e9ff70"></polygon>
+      <ellipse cx="100" cy="22" rx="22" ry="7" fill="#e9ff70"></ellipse>
+      <polygon points="100,100 78,178 122,178" fill="#e9ff70"></polygon>
+      <ellipse cx="100" cy="178" rx="22" ry="7" fill="#e9ff70"></ellipse>
+      <!-- neutron star -->
+      <circle cx="100" cy="100" r="26" fill="#b8f53d"></circle>
+      <circle cx="92" cy="92" r="7" fill="#f4ffd6"></circle>
+    </g>
+  </defs>
+
+  <g transform="rotate(24 100 100)">
+    <!-- dipole field loops (line art, drawn behind) -->
+    <g fill="none" stroke="#1d251e" stroke-width="4" opacity="0.6">
+      <ellipse cx="62" cy="100" rx="38" ry="24"></ellipse>
+      <ellipse cx="138" cy="100" rx="38" ry="24"></ellipse>
+    </g>
+    <use href="#ill-isolated-pulsar" stroke="#fff" stroke-width="12" stroke-linejoin="round"></use>
+    <use href="#ill-isolated-pulsar"></use>
+  </g>
+</svg>

@@ -1,0 +1,5 @@
+# Keep LF line endings (matches .editorconfig / Prettier) on every OS
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.woff2 binary

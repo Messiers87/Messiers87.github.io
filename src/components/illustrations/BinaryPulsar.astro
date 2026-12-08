@@ -1,0 +1,41 @@
+---
+/**
+ * Sticker illustration: two neutron stars on a shared orbit, beaming, with
+ * gravitational-wave ripples. See BlackHole.astro for the sticker technique.
+ */
+---
+
+<svg viewBox="0 0 200 200" role="img" aria-label="Binary pulsar illustration">
+  <defs>
+    <g id="ill-binary-pulsar">
+      <!-- radio beams -->
+      <polygon points="64,114 34,40 52,34" fill="#9ff3ff"></polygon>
+      <polygon points="64,114 94,188 76,194" fill="#9ff3ff"></polygon>
+      <polygon points="136,86 178,30 190,42" fill="#9ff3ff"></polygon>
+      <polygon points="136,86 94,142 82,130" fill="#9ff3ff"></polygon>
+      <!-- neutron stars -->
+      <circle cx="64" cy="114" r="20" fill="#6c5cff"></circle>
+      <circle cx="136" cy="86" r="16" fill="#6c5cff"></circle>
+    </g>
+  </defs>
+
+  <!-- gravitational-wave ripples + shared orbit (line art, drawn behind) -->
+  <g fill="none" stroke="#6c5cff" stroke-width="4" stroke-linecap="round" opacity="0.55">
+    <path d="M16 150 Q 30 176 58 184"></path>
+    <path d="M184 50 Q 170 24 142 16"></path>
+  </g>
+  <ellipse
+    cx="100"
+    cy="100"
+    rx="52"
+    ry="20"
+    transform="rotate(-22 100 100)"
+    fill="none"
+    stroke="#fff"
+    stroke-width="4"
+    stroke-dasharray="8 8"
+  ></ellipse>
+
+  <use href="#ill-binary-pulsar" stroke="#fff" stroke-width="12" stroke-linejoin="round"></use>
+  <use href="#ill-binary-pulsar"></use>
+</svg>

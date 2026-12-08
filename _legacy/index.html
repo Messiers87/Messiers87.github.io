@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sandeep Kumar Das // Portfolio</title>
+<meta name="claude:search" content="A personal portfolio homepage for a physics undergraduate, built from a Figma design. Dark sections with green accents, a pink hero with a circular avatar, a featured black-hole raytracer project card, project cards, a notes list and a contact footer. A developer or student portfolio website." />
+<meta name="description" content="Sandeep Kumar Das — Physics undergraduate exploring spacetime through computation." />
+<style>
+  @font-face { font-family: "Space Grotesk"; font-weight: 400; font-display: swap; src: url("assets/fonts/space-grotesk-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Space Grotesk"; font-weight: 500; font-display: swap; src: url("assets/fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url("assets/fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("assets/fonts/inter-latin-700-normal.woff2") format("woff2"); }
+
+  :root {
+    --page: #b9eeff;      /* light-blue gutters between sections */
+    --bg: #171311;        /* section background */
+    --bg-deep: #0d0a09;   /* footer bars */
+    --green: #3dcf91;     /* accent */
+    --btn-dark: #1d251e;  /* secondary button fill */
+    --pink: #ffcccc;      /* hero background */
+    --white: #ffffff;
+    --grotesk: "Space Grotesk", system-ui, sans-serif;
+    --inter: "Inter", system-ui, sans-serif;
+    /* horizontal inset used by most section content (149px in the design) */
+    --inset: clamp(20px, 10.15vw, 149px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--page);
+    font-family: var(--grotesk);
+    font-weight: 500;
+    color: var(--white);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; }
+
+  .page {
+    max-width: 1469px;
+    margin: 0 auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  section, header.site { background: var(--bg); overflow: hidden; }
+
+  /* ---------- Section header bar ---------- */
+  .bar {
+    display: flex;
+    align-items: center;
+    height: 67px;
+    border-bottom: 1px solid var(--green);
+    font-size: clamp(22px, 2.2vw, 32px);
+  }
+
+  /* ---------- Navigation ---------- */
+  .nav {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bg);
+    height: 67px;
+    border-bottom: 1px solid var(--green);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 clamp(16px, 10vw, 148px);
+  }
+  .logo {
+    border: 1px solid #b78282;
+    padding: 10px;
+    font-size: clamp(16px, 2.05vw, 30px);
+    white-space: nowrap;
+  }
+  .logo span { color: var(--green); }
+  .menu { display: flex; gap: clamp(18px, 3.4vw, 50px); padding: 10px clamp(0px, 3.4vw, 50px); font-size: clamp(15px, 1.5vw, 22px); }
+  .menu a { transition: color .2s; }
+  .menu a:hover, .menu a.active { color: var(--green); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    background: var(--pink);
+    color: #000;
+    min-height: 705px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px;
+    padding: 49px clamp(20px, 8.85vw, 130px);
+  }
+  .hero-text { padding: 0 10px; max-width: 848px; }
+  .hero .intro { font-size: clamp(20px, 2.45vw, 36px); line-height: 1; margin-bottom: 24px; }
+  .hero h1 {
+    font-family: var(--inter); font-weight: 700;
+    font-size: clamp(38px, 4.9vw, 72px);
+    line-height: 1.2; letter-spacing: -0.03em;
+    max-width: 764px;
+  }
+  .hero h2 {
+    font-family: var(--inter); font-weight: 700;
+    font-size: clamp(26px, 3.27vw, 48px);
+    line-height: 1.2; letter-spacing: -0.02em;
+    margin: 28px 0 32px;
+  }
+  .btns { display: flex; gap: 18px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: clamp(200px, 21.2vw, 311px); height: clamp(56px, 5.5vw, 81px);
+    font-size: clamp(20px, 2.18vw, 32px);
+    transition: transform .15s, filter .15s, background .2s, color .2s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--green); color: var(--white); }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-secondary { background: var(--btn-dark); color: var(--green); border: 1px solid var(--green); }
+  .btn-secondary:hover { background: var(--green); color: var(--btn-dark); }
+  .avatar {
+    width: clamp(220px, 27.5vw, 404px); aspect-ratio: 1;
+    flex-shrink: 0;
+  }
+  .avatar img { width: 100%; height: 100%; }
+
+  /* ---------- Featured ---------- */
+  #featured .bar { padding: 0 72px; }
+  .featured-wrap {
+    min-height: 705px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 40px var(--inset);
+  }
+  .feature-card {
+    position: relative;
+    width: 100%; max-width: 1170px; aspect-ratio: 1170 / 502;
+    border: 2px solid var(--white);
+    border-radius: 20px;
+    overflow: hidden;
+    background: rgba(255,255,255,.1) url("assets/blackhole.png") center / cover no-repeat;
+    transition: transform .25s, box-shadow .25s;
+  }
+  .feature-card:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(61,207,145,.15); }
+  .glass {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 34.36%;
+    background: rgba(40,36,34,.35);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-right: 1px solid rgba(255,255,255,.35);
+  }
+  .feature-info {
+    position: absolute; left: 1.71%; top: 15.54%; bottom: 4.78%; width: 34%;
+    padding: 10px;
+    display: flex; flex-direction: column; gap: clamp(12px, 1.4vw, 20px);
+  }
+  .feature-info h3 { font-size: clamp(22px, 2.45vw, 36px); font-weight: 500; line-height: 1.28; }
+  .feature-info p { font-size: clamp(14px, 1.36vw, 20px); opacity: .9; max-width: 324px; line-height: 1.3; }
+  .feature-info h3 { max-width: 370px; }
+  .tags { display: flex; gap: 6px; padding: 12px 10px 0; }
+  .tag {
+    height: 38px; padding: 0 12px; min-width: 88px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--btn-dark); color: var(--green);
+    border: 1px solid var(--green); border-radius: 10px;
+    font-weight: 400; font-size: 18px;
+  }
+  .feature-actions { position: absolute; top: 16px; right: 16px; display: flex; gap: 13px; }
+  .feature-actions a { width: 62px; height: 62px; border-radius: 50%; transition: transform .15s; }
+  .feature-actions a:hover { transform: scale(1.08); }
+  .feature-actions img { width: 62px; height: 62px; }
+
+  /* ---------- Projects ---------- */
+  #projects .bar { padding: 0 36px; }
+  .projects-wrap { padding: 62px var(--inset) 40px; }
+  .cards { display: flex; gap: 50px; justify-content: center; padding: 10px; }
+  .card {
+    position: relative;
+    flex: 1 1 0; max-width: 361px; aspect-ratio: 360 / 503;
+    border-radius: 20px;
+    background: rgba(239,239,239,.7);
+    transition: transform .2s;
+  }
+  .card.alt { background: #362c28; }
+  .card:hover { transform: translateY(-6px); }
+  .card-label {
+    position: absolute; left: 6.01%; right: 5.74%; top: 82.67%; bottom: 3.98%;
+    background: #000; border-radius: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 25px;
+    font-size: clamp(18px, 2.05vw, 30px);
+  }
+  .card-label img { width: 25px; height: 25px; }
+  .view-all {
+    display: inline-block;
+    color: var(--green); font-size: 20px;
+    padding: 12px 36px;
+  }
+  .view-all:hover { text-decoration: underline; }
+
+  /* ---------- Notes ---------- */
+  #notes .bar { padding: 0 106px; }
+  .notes-wrap {
+    min-height: 705px;
+    display: flex; flex-direction: column; justify-content: center; gap: 35px;
+    padding: 15px var(--inset);
+  }
+  .notes { display: flex; flex-direction: column; gap: 10px; }
+  .note {
+    display: flex; align-items: center;
+    padding: 10px 0;
+    min-height: 75px;
+    border-bottom: 1px solid var(--green);
+    color: var(--green);
+    font-size: clamp(18px, 2.18vw, 32px);
+    transition: background .2s, padding .2s;
+  }
+  .note:hover { background: rgba(61,207,145,.06); }
+  .note .date { width: 209px; flex-shrink: 0; text-align: center; }
+  .note .desc { width: 685px; text-align: center; }
+
+  /* ---------- Footer ---------- */
+  footer { background: var(--bg); padding: 70px 10px 4px; display: flex; flex-direction: column; gap: 100px; align-items: center; }
+  .footer-box { width: 100%; max-width: 1429px; }
+  .collab {
+    position: relative;
+    min-height: 392px;
+    border: 1px solid var(--white);
+    border-radius: 20px 20px 0 0;
+    background: var(--bg) url("assets/footer-grid.png") center / cover no-repeat;
+    padding: 53px clamp(20px, 8.6vw, 125px);
+    display: flex; flex-direction: column; justify-content: center; gap: 20px;
+  }
+  .collab h2 { font-size: clamp(28px, 3.27vw, 48px); font-weight: 700; line-height: 1.28; max-width: 712px; }
+  .collab h2 a { color: var(--green); text-decoration: underline; }
+  .btn-connect { width: clamp(220px, 23.2vw, 341px); height: 79px; font-size: clamp(24px, 2.45vw, 36px); border-radius: 0; }
+  .footer-bottom {
+    background: var(--bg-deep);
+    border: 1px solid var(--white); border-top: 0;
+    border-radius: 0 0 20px 20px;
+    min-height: 227px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 32px;
+    padding: 45px clamp(20px, 7.5vw, 119px) 45px clamp(20px, 7.5vw, 109px);
+  }
+  .f-row { display: flex; align-items: center; gap: 10px; padding: 10px; }
+  .f-row h4 { width: 175px; font-size: clamp(26px, 2.45vw, 36px); font-weight: 700; flex-shrink: 0; }
+  .f-row.links a { font-size: clamp(16px, 1.63vw, 24px); padding-right: 10px; transition: color .2s; }
+  .f-row.links a:hover { color: var(--green); }
+  .f-row.socials { gap: 45px; }
+  .f-row.socials h4 { margin-right: -35px; }
+  .f-row.socials a { transition: transform .15s, opacity .15s; }
+  .f-row.socials a:hover { transform: translateY(-2px); opacity: .8; }
+  .f-name { font-size: clamp(32px, 3.27vw, 48px); font-weight: 700; line-height: 1.28; }
+  .legal {
+    width: 100%; max-width: 1447px;
+    background: var(--bg-deep);
+    display: flex; justify-content: center; gap: 28px;
+    padding: 14px clamp(20px, 8.6vw, 126px);
+    font-size: clamp(16px, 1.63vw, 24px);
+    min-height: 74px; align-items: center;
+  }
+  .legal span { flex: 0 1 537px; }
+  .legal span:last-child { text-align: right; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .menu { display: none; }
+    .hero { flex-direction: column-reverse; text-align: left; min-height: 0; padding-top: 48px; padding-bottom: 48px; }
+    .hero-text { align-self: stretch; }
+    .featured-wrap, .notes-wrap { min-height: 0; padding-top: 40px; padding-bottom: 40px; }
+    .feature-card { aspect-ratio: auto; min-height: 560px; background-position: 70% center; }
+    .glass { width: 100%; max-width: 440px; }
+    .feature-info { position: relative; inset: auto; width: 100%; max-width: 440px; padding: 96px 24px 24px; }
+    .cards { flex-wrap: wrap; gap: 24px; }
+    .card { flex: 1 1 260px; }
+    .note .date { width: 130px; text-align: left; }
+    .note .desc { width: auto; text-align: left; }
+    #featured .bar, #projects .bar, #notes .bar { padding: 0 20px; }
+    .legal { flex-direction: column; gap: 4px; }
+    .legal span { flex: none; }
+    .legal span:last-child { text-align: left; }
+    .footer-bottom > div { width: 100%; min-width: 0; }
+    .f-row { flex-wrap: wrap; }
+  }
+  @media (max-width: 520px) {
+    .f-row.socials { gap: 20px; }
+    .f-row.socials h4 { width: auto; margin-right: 0; }
+    .f-row.links { flex-wrap: wrap; }
+    .f-row.links h4 { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ===== Hero (nav + intro) ===== -->
+  <header class="site" id="home">
+    <nav class="nav">
+      <a class="logo" href="#home">SANDEEP KUMAR DAS // <span>PORTFOLIO</span></a>
+      <div class="menu">
+        <a href="#home">Home</a>
+        <a href="#featured">Featured</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+    <div class="hero">
+      <div class="hero-text">
+        <p class="intro">I'm Sandeep Kumar Das, and I enjoy</p>
+        <h1>Exploring spacetime through computation</h1>
+        <h2>Physics Undergraduate</h2>
+        <div class="btns">
+          <a class="btn btn-primary" href="#projects">Projects ↗</a>
+          <a class="btn btn-secondary" href="#" target="_blank" rel="noopener">Curriculm vitae</a>
+        </div>
+      </div>
+      <div class="avatar"><img src="assets/avatar.png" width="404" height="404" alt="Sandeep's avatar" /></div>
+    </div>
+  </header>
+
+  <!-- ===== Featured project ===== -->
+  <section id="featured">
+    <div class="bar">Featured Project</div>
+    <div class="featured-wrap">
+      <article class="feature-card">
+        <div class="glass"></div>
+        <div class="feature-actions">
+          <a href="#" target="_blank" rel="noopener" aria-label="Source on GitHub"><img src="assets/btn-github.png" width="62" height="62" alt="" /></a>
+          <a href="#" target="_blank" rel="noopener" aria-label="Open live demo"><img src="assets/btn-link.png" width="62" height="62" alt="" /></a>
+        </div>
+        <div class="feature-info">
+          <h3>Schwarschild BlackHole Raytracer</h3>
+          <p>Visualization of gravitational lensing in Schwarzschild spacetime. Implements simplfied geodesic integration in GLSL fragment shaders to simulate photon bending, accretion disk distortion and photo ring structure.</p>
+          <div class="tags"><span class="tag">REACT</span><span class="tag">THREE.JS</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== Projects ===== -->
+  <section id="projects">
+    <div class="bar">Projects</div>
+    <div class="projects-wrap">
+      <div class="cards">
+        <a class="card" href="#"><div class="card-label"><span>Project 1</span><img src="assets/arrow.png" width="25" height="25" alt="" /></div></a>
+        <a class="card alt" href="#"><div class="card-label"><span>Project 1</span><img src="assets/arrow.png" width="25" height="25" alt="" /></div></a>
+        <a class="card" href="#"><div class="card-label"><span>Project 1</span><img src="assets/arrow.png" width="25" height="25" alt="" /></div></a>
+      </div>
+      <a class="view-all" href="#">VIEW ALL PROJECTS &gt;&gt;</a>
+    </div>
+  </section>
+
+  <!-- ===== Notes ===== -->
+  <section id="notes">
+    <div class="bar">Notes &amp; WriteUp</div>
+    <div class="notes-wrap">
+      <div class="notes">
+        <a class="note" href="#"><span class="date">[04.2026]</span><span class="desc">This is the description of the notes</span></a>
+        <a class="note" href="#"><span class="date">[04.2026]</span><span class="desc">This is the description of the notes</span></a>
+        <a class="note" href="#"><span class="date">[04.2026]</span><span class="desc">This is the description of the notes</span></a>
+        <a class="note" href="#"><span class="date">[04.2026]</span><span class="desc">This is the description of the notes</span></a>
+        <a class="note" href="#"><span class="date">[04.2026]</span><span class="desc">This is the description of the notes</span></a>
+      </div>
+      <a class="view-all" href="#">VIEW ALL NOTES &gt;&gt;</a>
+    </div>
+  </section>
+
+  <!-- ===== Footer ===== -->
+  <footer id="contact">
+    <div class="footer-box">
+      <div class="collab">
+        <h2>Like what you see? Reach out via email to <a href="mailto:sandeep.kumardas@students.iiserpune.ac.in">collaborate</a>!</h2>
+        <a class="btn btn-secondary btn-connect" href="mailto:sandeep.kumardas@students.iiserpune.ac.in">Connect</a>
+      </div>
+      <div class="footer-bottom">
+        <div>
+          <div class="f-row links">
+            <h4>Explore</h4>
+            <a href="#home">Home</a><a href="#featured">Featured</a><a href="#projects">Projects</a><a href="#notes">Notes</a>
+          </div>
+          <div class="f-row socials">
+            <h4>Socials</h4>
+            <a href="mailto:sandeep.kumardas@students.iiserpune.ac.in" aria-label="Email"><img src="assets/mail.png" width="44" height="44" alt="" /></a>
+            <a href="#" target="_blank" rel="noopener" aria-label="GitHub"><img src="assets/github.png" width="35" height="35" alt="" /></a>
+            <a href="#" target="_blank" rel="noopener" aria-label="Instagram"><img src="assets/insta.png" width="35" height="35" alt="" /></a>
+            <a href="#" target="_blank" rel="noopener" aria-label="X"><img src="assets/x.png" width="35" height="35" alt="" /></a>
+          </div>
+        </div>
+        <div class="f-name">Sandeep<br />Kumar Das.</div>
+      </div>
+    </div>
+    <div class="legal">
+      <span>@ 2026 | Created with love by Me!</span>
+      <span>Active</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // Highlight the nav link for the section in view
+  const links = document.querySelectorAll('.menu a');
+  const ids = ['home', 'featured', 'projects', 'contact'];
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  ids.forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
+</script>
+</body>
+</html>

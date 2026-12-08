@@ -1,0 +1,30 @@
+---
+/**
+ * Sticker illustration: black hole with accretion disk and photon ring.
+ *
+ * Sticker technique used by all illustrations: the shapes are defined once in
+ * <defs>, then drawn twice with <use>. The first copy gets a thick white
+ * stroke (the die-cut border), the second copy sits on top without it.
+ */
+---
+
+<svg viewBox="0 0 200 200" role="img" aria-label="Black hole illustration">
+  <defs>
+    <g id="ill-blackhole">
+      <ellipse cx="100" cy="100" rx="84" ry="30" fill="#ff8a3d"></ellipse>
+      <circle cx="100" cy="100" r="46" fill="#ffd166"></circle>
+      <circle cx="100" cy="100" r="39" fill="#0d0a09"></circle>
+      <!-- front half of the disk, passing in front of the shadow -->
+      <path d="M16 100 A84 30 0 0 0 184 100 L160 100 A60 15 0 0 1 40 100 Z" fill="#ffad5c"></path>
+    </g>
+    <path id="ill-blackhole-spark" d="M0 -9 L2.5 -2.5 L9 0 L2.5 2.5 L0 9 L-2.5 2.5 L-9 0 L-2.5 -2.5 Z"></path>
+  </defs>
+
+  <g transform="rotate(-14 100 100)">
+    <use href="#ill-blackhole" stroke="#fff" stroke-width="12" stroke-linejoin="round"></use>
+    <use href="#ill-blackhole"></use>
+  </g>
+  <use href="#ill-blackhole-spark" x="38" y="44" fill="#ffd166"></use>
+  <use href="#ill-blackhole-spark" x="166" y="150" fill="#ffd166"></use>
+  <use href="#ill-blackhole-spark" x="156" y="40" fill="#fff"></use>
+</svg>

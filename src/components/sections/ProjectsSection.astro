@@ -1,0 +1,49 @@
+---
+import SectionBar from '@/components/ui/SectionBar.astro';
+import ProjectCard from '@/components/cards/ProjectCard.astro';
+import type { Project } from '@/lib/content';
+
+interface Props {
+  projects: Project[];
+}
+
+const { projects } = Astro.props;
+---
+
+<section class="screen" id="projects" aria-labelledby="projects-title">
+  <SectionBar title="Projects" id="projects-title" />
+  <div class="container projects__body">
+    <div class="projects__grid">
+      {projects.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+    <a class="view-all" href="/projects/">
+      VIEW ALL PROJECTS &gt;&gt;
+    </a>
+  </div>
+</section>
+
+<style>
+  .projects__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    padding-block: 62px 40px;
+  }
+  .projects__grid {
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    padding: 10px;
+  }
+
+  @media (max-width: 900px) {
+    .projects__grid {
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+  }
+</style>
