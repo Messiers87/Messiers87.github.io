@@ -1,7 +1,12 @@
 ---
 /** Landing section: intro text, CTA buttons and avatar. */
+import { Image } from 'astro:assets';
 import Button from '@/components/ui/Button.astro';
 import { SITE } from '@/config/site';
+// Importing an image from src/ (instead of linking to public/) lets Astro
+// optimise it: <Image> outputs compressed WebP files in several sizes plus a
+// srcset, so a phone downloads the small one.
+import avatar from '@/assets/images/avatar.png';
 ---
 
 <header class="hero screen" id="home">
@@ -18,12 +23,13 @@ import { SITE } from '@/config/site';
       </div>
     </div>
 
-    <img
+    <Image
       class="hero__avatar"
-      src="/images/avatar.png"
-      width="404"
-      height="404"
+      src={avatar}
+      widths={[168, 336, 404]}
+      sizes="(max-width: 600px) 168px, 404px"
       alt="Portrait of Sandeep Kumar Das"
+      loading="eager"
       fetchpriority="high"
     />
   </div>

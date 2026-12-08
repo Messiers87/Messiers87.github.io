@@ -5,7 +5,7 @@ summary: Visualization of gravitational lensing in Schwarzschild spacetime. Impl
 tags: [REACT, THREE.JS]
 illustration: blackhole
 theme: light
-cover: /images/blackhole.png
+cover: ../../assets/images/blackhole.png
 repo: https://github.com/Messiers87/grstaticBH
 demo: https://static-blackhole.vercel.app
 featured: true

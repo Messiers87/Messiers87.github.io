@@ -3,6 +3,7 @@
  * Large featured-project card: full-bleed cover image, frosted-glass info
  * panel on the left, round glass action buttons top-right.
  */
+import { getImage } from 'astro:assets';
 import Icon from '@/components/ui/Icon.astro';
 import type { Project } from '@/lib/content';
 
@@ -11,9 +12,13 @@ interface Props {
 }
 
 const { title, summary, tags, cover, repo, demo } = Astro.props.project.data;
+
+// The cover is a CSS background, so <Image> can't be used. getImage() runs the
+// same optimiser at build time and returns the URL of a compressed WebP copy.
+const coverImage = cover ? await getImage({ src: cover, format: 'webp', width: 1170 }) : undefined;
 ---
 
-<article class="feature" style={cover ? `--cover: url('${cover}')` : undefined}>
+<article class="feature" style={coverImage ? `--cover: url('${coverImage.src}')` : undefined}>
   <div class="feature__glass" aria-hidden="true"></div>
 
   <div class="feature__actions">
@@ -201,9 +206,10 @@ const { title, summary, tags, cover, repo, demo } = Astro.props.project.data;
     .feature__info {
       max-width: none;
       padding: 88px 20px 22px;
-      background: rgba(40, 36, 34, 0.55);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      /* Solid colour, not backdrop-filter: on phones only a flat colour sits
+         behind this panel, so blurring it costs GPU time (scroll jank) for no
+         visible effect. #2b2725 = what the blurred glass looked like. */
+      background: #2b2725;
       border-bottom: 1px solid rgba(255, 255, 255, 0.35);
     }
     .feature__title {
@@ -222,11 +228,13 @@ const { title, summary, tags, cover, repo, demo } = Astro.props.project.data;
       font-size: 15px;
     }
     .feature__actions {
-      z-index: 1; /* stay above the blurred info panel */
+      z-index: 1; /* stay above the info panel */
     }
     .glass-btn {
       width: 52px;
       height: 52px;
+      backdrop-filter: none; /* same reason: nothing behind them to blur */
+      -webkit-backdrop-filter: none;
     }
   }
 </style>

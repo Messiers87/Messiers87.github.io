@@ -14,26 +14,29 @@ import { ILLUSTRATIONS } from './components/illustrations/registry';
 
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
-  schema: z.object({
-    title: z.string(),
-    /** Short caption for the card's label bar. Falls back to `title`. */
-    label: z.string().optional(),
-    summary: z.string(),
-    tags: z.array(z.string()).default([]),
-    /** Sticker illustration shown on the project card. */
-    illustration: z.enum(ILLUSTRATIONS).optional(),
-    /** Card colour scheme from the Figma design. */
-    theme: z.enum(['light', 'dark']).default('light'),
-    /** Full-bleed image for the featured card (path inside `public/`). */
-    cover: z.string().optional(),
-    repo: z.string().optional(),
-    demo: z.string().optional(),
-    /** Exactly one project should be featured on the homepage. */
-    featured: z.boolean().default(false),
-    /** Lower numbers come first. */
-    order: z.number().default(100),
-    draft: z.boolean().default(false),
-  }),
+  // `image` is a helper Astro passes in: it validates that the path points to a
+  // real image file and lets astro:assets optimise it at build time.
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      /** Short caption for the card's label bar. Falls back to `title`. */
+      label: z.string().optional(),
+      summary: z.string(),
+      tags: z.array(z.string()).default([]),
+      /** Sticker illustration shown on the project card. */
+      illustration: z.enum(ILLUSTRATIONS).optional(),
+      /** Card colour scheme from the Figma design. */
+      theme: z.enum(['light', 'dark']).default('light'),
+      /** Full-bleed image for the featured card, relative to the .md file (e.g. src/assets/images/…). */
+      cover: image().optional(),
+      repo: z.string().optional(),
+      demo: z.string().optional(),
+      /** Exactly one project should be featured on the homepage. */
+      featured: z.boolean().default(false),
+      /** Lower numbers come first. */
+      order: z.number().default(100),
+      draft: z.boolean().default(false),
+    }),
 });
 
 const notes = defineCollection({

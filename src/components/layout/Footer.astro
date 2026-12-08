@@ -2,18 +2,23 @@
 /**
  * Site footer (id="contact"): collaboration CTA, explore/social links, legal bar.
  */
+import { getImage } from 'astro:assets';
 import CopyEmailButton from '@/components/ui/CopyEmailButton.astro';
 import Icon from '@/components/ui/Icon.astro';
-import { CONTACT, FOOTER_LINKS, SOCIAL_LINKS, STATUS } from '@/config/site';
+import StatusLight from '@/components/ui/StatusLight.astro';
+import { CONTACT, FOOTER_LINKS, SOCIAL_LINKS } from '@/config/site';
 import { isExternal } from '@/lib/format';
+import footerGrid from '@/assets/images/footer-grid.png';
 
 const mailto = `mailto:${CONTACT.email}`;
 const year = new Date().getFullYear();
+// CSS background → getImage() gives us an optimised WebP URL to put in a CSS variable
+const grid = await getImage({ src: footerGrid, format: 'webp' });
 ---
 
 <footer class="footer" id="contact">
   <div class="footer__box">
-    <div class="cta">
+    <div class="cta" style={`--grid: url('${grid.src}')`}>
       <h2 class="cta__title">
         Like what you see? Reach out via email to <a href={mailto}>collaborate</a>!
       </h2>
@@ -65,10 +70,7 @@ const year = new Date().getFullYear();
   <div class="legal">
     <div class="container legal__inner">
       <span>@ {year} | Created with ❤️ by Me!</span>
-      <span class="status" data-status data-state={STATUS.state}>
-        <span class="status__dot" aria-hidden="true"></span>
-        <span data-status-label>{STATUS.label}</span>
-      </span>
+      <StatusLight />
     </div>
   </div>
 </footer>
@@ -100,7 +102,7 @@ const year = new Date().getFullYear();
     min-height: clamp(300px, calc(100svh - var(--bar-height) - 300px), 392px);
     border: 1px solid var(--color-white);
     border-radius: var(--radius) var(--radius) 0 0;
-    background: var(--color-bg) url('/images/footer-grid.png') center / cover no-repeat;
+    background: var(--color-bg) var(--grid) center / cover no-repeat;
     padding: 53px clamp(20px, 8.6vw, 125px);
     display: flex;
     flex-direction: column;
@@ -198,54 +200,6 @@ const year = new Date().getFullYear();
     justify-content: space-between;
     gap: 28px;
     padding-block: 10px; /* bar height = this padding + one line of text */
-  }
-
-  /* ---------- Status light ---------- */
-  .status {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .status[data-state='online'] {
-    --dot: var(--color-green);
-  }
-  .status[data-state='away'] {
-    --dot: var(--color-orange);
-  }
-  .status[data-state='offline'] {
-    --dot: #6b6b6b;
-  }
-  .status__dot {
-    position: relative;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--dot);
-    box-shadow: 0 0 8px var(--dot);
-  }
-  /* "Live" ripple: a copy of the dot that grows and fades, on repeat. */
-  .status[data-state='online'] .status__dot::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: var(--dot);
-    animation: status-ping 1.8s ease-out infinite;
-  }
-  @keyframes status-ping {
-    from {
-      transform: scale(1);
-      opacity: 0.7;
-    }
-    to {
-      transform: scale(2.8);
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .status__dot::after {
-      display: none;
-    }
   }
 
   @media (max-width: 900px) {
