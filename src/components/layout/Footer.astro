@@ -4,7 +4,7 @@
  */
 import CopyEmailButton from '@/components/ui/CopyEmailButton.astro';
 import Icon from '@/components/ui/Icon.astro';
-import { CONTACT, FOOTER_LINKS, SOCIAL_LINKS } from '@/config/site';
+import { CONTACT, FOOTER_LINKS, SOCIAL_LINKS, STATUS } from '@/config/site';
 import { isExternal } from '@/lib/format';
 
 const mailto = `mailto:${CONTACT.email}`;
@@ -64,29 +64,40 @@ const year = new Date().getFullYear();
 
   <div class="legal">
     <div class="container legal__inner">
-      <span>@ {year} | Created with love by Me!</span>
-      <span>Active</span>
+      <span>@ {year} | Created with ❤️ by Me!</span>
+      <span class="status" data-status data-state={STATUS.state}>
+        <span class="status__dot" aria-hidden="true"></span>
+        <span data-status-label>{STATUS.label}</span>
+      </span>
     </div>
   </div>
 </footer>
 
 <style>
+  /* The footer fills exactly one screen below the nav, so "Contact" shows the
+     CTA, the link box and the legal bar together. margin-block: auto on the box
+     centres it in whatever space is left; the legal bar stays at the bottom. */
   .footer {
+    min-height: calc(100svh - var(--bar-height));
     background: var(--color-bg);
-    padding-top: 70px;
+    padding-top: 12px;
     display: flex;
     flex-direction: column;
-    gap: 100px;
+    gap: 12px;
     align-items: center;
   }
   .footer__box {
     width: calc(100% - 20px);
     max-width: 1429px;
+    margin-block: auto;
   }
 
   /* ---------- CTA ---------- */
   .cta {
-    min-height: 392px;
+    /* Figma height is 392px. On short windows it gives up only the pixels
+       needed so the CTA, link box and legal bar share one screen:
+       300px = top gap (12) + link box (227) + gap (12) + legal bar (~44) + slack. */
+    min-height: clamp(300px, calc(100svh - var(--bar-height) - 300px), 392px);
     border: 1px solid var(--color-white);
     border-radius: var(--radius) var(--radius) 0 0;
     background: var(--color-bg) url('/images/footer-grid.png') center / cover no-repeat;
@@ -179,15 +190,62 @@ const year = new Date().getFullYear();
   .legal {
     width: 100%;
     background: var(--color-bg-deep);
-    font-size: clamp(16px, 1.63vw, 24px);
+    font-size: clamp(14px, 1.2vw, 18px);
   }
   .legal__inner {
-    min-height: 74px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 28px;
-    padding-block: 14px;
+    padding-block: 10px; /* bar height = this padding + one line of text */
+  }
+
+  /* ---------- Status light ---------- */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .status[data-state='online'] {
+    --dot: var(--color-green);
+  }
+  .status[data-state='away'] {
+    --dot: var(--color-orange);
+  }
+  .status[data-state='offline'] {
+    --dot: #6b6b6b;
+  }
+  .status__dot {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--dot);
+    box-shadow: 0 0 8px var(--dot);
+  }
+  /* "Live" ripple: a copy of the dot that grows and fades, on repeat. */
+  .status[data-state='online'] .status__dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--dot);
+    animation: status-ping 1.8s ease-out infinite;
+  }
+  @keyframes status-ping {
+    from {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    to {
+      transform: scale(2.8);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .status__dot::after {
+      display: none;
+    }
   }
 
   @media (max-width: 900px) {
@@ -199,24 +257,74 @@ const year = new Date().getFullYear();
       flex-wrap: wrap;
     }
     .legal__inner {
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 4px;
+      flex-wrap: wrap;
+      gap: 4px 16px;
     }
   }
-  @media (max-width: 520px) {
-    .footer__socials {
+  /* Phones: same pieces, compact. Headings become small labels above their
+     links, and the CTA drops its desktop height and lets the text set it. */
+  @media (max-width: 600px) {
+    .footer {
+      min-height: 0;
+      padding-top: 0;
+    }
+    .cta {
+      min-height: 0;
+      padding: 32px 22px;
+      gap: 18px;
+    }
+    .cta__title {
+      font-size: 24px;
+    }
+    .cta :global(.cta__button) {
+      width: 100%;
+      height: 52px;
+      font-size: 20px;
+    }
+    .footer__bottom {
+      min-height: 0;
+      padding: 24px 22px;
       gap: 20px;
+    }
+    .footer__row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 0;
+    }
+    .footer__row + .footer__row {
+      margin-top: 18px;
+    }
+    .footer__heading {
+      width: auto;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.6;
     }
     .footer__links {
       flex-wrap: wrap;
+      gap: 4px 14px;
     }
-    .footer__row--socials .footer__heading {
-      width: auto;
+    .footer__links a {
+      font-size: 16px;
+      padding-right: 0;
     }
-    .footer__row:not(.footer__row--socials) .footer__heading {
-      width: 100%;
+    .footer__socials {
+      gap: 22px;
+    }
+    .social :global(svg) {
+      width: 30px;
+      height: 30px;
+    }
+    .footer__name {
+      font-size: 26px;
+    }
+    .legal {
+      font-size: 13px;
+    }
+    .legal__inner {
+      flex-wrap: nowrap;
     }
   }
 </style>

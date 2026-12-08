@@ -33,3 +33,10 @@
   /* Motion */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+
+/* Phones: a slimmer nav/section bar leaves more of the small screen for content */
+@media (max-width: 600px) {
+  :root {
+    --bar-height: 58px;
+  }
+}

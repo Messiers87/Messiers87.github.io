@@ -81,6 +81,14 @@ button {
   display: flex;
   flex-direction: column;
 }
+/* On phones the stacked content is short and narrow, so a full-height section
+   just leaves big empty gaps. Let sections take their natural height there. */
+@media (max-width: 900px) {
+  .screen {
+    min-height: 0;
+    padding-bottom: 48px;
+  }
+}
 
 .visually-hidden {
   position: absolute;

@@ -184,4 +184,49 @@ const { title, summary, tags, cover, repo, demo } = Astro.props.project.data;
       padding: 96px 24px 24px;
     }
   }
+
+  /* Phones: the glass panel hugs the text and the black hole stays sharp below
+     it, instead of one tall blurred card. */
+  @media (max-width: 600px) {
+    .feature {
+      min-height: 0;
+      padding-bottom: 200px; /* the unblurred image strip */
+      /* fit the full image height into that strip so the photon ring shows */
+      background-size: auto 200px;
+      background-position: 62% 100%;
+    }
+    .feature__glass {
+      display: none;
+    }
+    .feature__info {
+      max-width: none;
+      padding: 88px 20px 22px;
+      background: rgba(40, 36, 34, 0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .feature__title {
+      font-size: 24px;
+    }
+    .feature__summary {
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .tags {
+      padding: 4px 0 0;
+    }
+    .tag {
+      height: 34px;
+      min-width: 0;
+      font-size: 15px;
+    }
+    .feature__actions {
+      z-index: 1; /* stay above the blurred info panel */
+    }
+    .glass-btn {
+      width: 52px;
+      height: 52px;
+    }
+  }
 </style>

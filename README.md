@@ -1,6 +1,5 @@
 # Sandeep Kumar Das · Portfolio
-
-**Live site → [messiers87.github.io](https://messiers87.github.io)**
+Finally after years of procrastination, and my rotting figma design here it is live at **site → [messiers87.github.io](https://messiers87.github.io)**
 
 <!--
   TODO(you): 2–3 sentences in your own voice. Who you are, what you work on,
@@ -81,5 +80,5 @@ Every push to `main` builds the site and publishes it with `.github/workflows/de
 - GitHub: [@Messiers87](https://github.com/Messiers87) · X: [@Messiers87](https://x.com/Messiers87)
 
 ## License
-
+@ Sandeep Kumar Das, all rights reserved.
 <!-- TODO(you): pick one (see the guide in chat) and add a LICENSE file. -->

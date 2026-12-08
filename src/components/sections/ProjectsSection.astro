@@ -46,4 +46,32 @@ const { projects } = Astro.props;
       gap: 24px;
     }
   }
+
+  /* Phones: a swipeable row (CSS scroll-snap, no JS) instead of three
+     full-height cards stacked on top of each other. The next card peeks in
+     from the right so it's obvious you can swipe. */
+  @media (max-width: 600px) {
+    .projects__body {
+      padding-block: 32px 8px;
+    }
+    .projects__grid {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      /* bleed to the screen edges, but snap cards to the content inset */
+      margin-inline: calc(-1 * var(--inset));
+      padding: 14px var(--inset);
+      scroll-padding-inline: var(--inset);
+    }
+    .projects__grid::-webkit-scrollbar {
+      display: none;
+    }
+    .projects__grid > :global(.card) {
+      flex: 0 0 78%;
+      scroll-snap-align: start;
+    }
+  }
 </style>

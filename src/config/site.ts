@@ -53,6 +53,18 @@ export const SOCIAL_LINKS = [
   { label: 'X', href: 'https://x.com/Messiers87', icon: 'x', color: 'var(--color-sky)' },
 ] as const;
 
+/**
+ * Status light in the footer's bottom bar.
+ *  - `state` picks the colour: online = pulsing green, away = orange, offline = grey.
+ *  - It's static for now. A future script only has to set `data-state` on the
+ *    `[data-status]` element and the text of `[data-status-label]`.
+ */
+export type StatusState = 'online' | 'away' | 'offline';
+export const STATUS: { state: StatusState; label: string } = {
+  state: 'online',
+  label: 'Active',
+};
+
 /** Optional site features. Set to `false` to switch one off everywhere. */
 export const FEATURES = {
   /** Little crewmate that follows the mouse cursor (desktop only). */

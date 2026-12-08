@@ -40,11 +40,11 @@ $r_s \approx 3\ \text{km}$; for Earth, about $9\ \text{mm}$.
 
 A few radii worth remembering:
 
-| Radius | Value | What happens there |
-| --- | --- | --- |
-| Event horizon | $r_s$ | point of no return |
+| Radius        | Value      | What happens there                                                    |
+| ------------- | ---------- | --------------------------------------------------------------------- |
+| Event horizon | $r_s$      | point of no return                                                    |
 | Photon sphere | $1.5\,r_s$ | light can orbit (unstably) — the origin of the bright **photon ring** |
-| ISCO | $3\,r_s$ | innermost stable circular orbit; inner edge of a thin accretion disk |
+| ISCO          | $3\,r_s$   | innermost stable circular orbit; inner edge of a thin accretion disk  |
 
 These are exactly the features my [black hole raytracer](/projects/) renders.
 
@@ -62,12 +62,12 @@ stops it decides what is left behind:
 
 A neat way to compare them is the **compactness** $\mathcal{C} = GM / Rc^2$:
 
-| Object | $\mathcal{C}$ |
-| --- | --- |
-| Sun | $\sim 2\times10^{-6}$ |
-| White dwarf | $\sim 10^{-4}$ |
-| Neutron star | $\sim 0.2$ |
-| Black hole (at $r_s$) | $0.5$ |
+| Object                | $\mathcal{C}$         |
+| --------------------- | --------------------- |
+| Sun                   | $\sim 2\times10^{-6}$ |
+| White dwarf           | $\sim 10^{-4}$        |
+| Neutron star          | $\sim 0.2$            |
+| Black hole (at $r_s$) | $0.5$                 |
 
 Neutron stars sit just a factor of a few away from being black holes — which is why, as
 **pulsars**, they make such good laboratories for strong-field gravity. More on that in the next

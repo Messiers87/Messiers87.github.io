@@ -31,4 +31,10 @@ const projects = await getProjects();
   .page-body > :global(.card) {
     max-width: none;
   }
+  @media (max-width: 600px) {
+    .page-body {
+      gap: 28px;
+      padding-block: 32px 48px;
+    }
+  }
 </style>

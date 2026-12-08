@@ -128,4 +128,19 @@ const { Content } = await render(note);
     overflow-x: auto;
     overflow-y: hidden;
   }
+
+  /* Phones: slightly smaller body text keeps ~35–40 characters per line */
+  @media (max-width: 600px) {
+    .note-page {
+      padding-block: 28px 56px;
+    }
+    .note-page__title {
+      margin-top: 20px;
+    }
+    .prose {
+      margin-top: 28px;
+      font-size: 17px;
+      line-height: 1.65;
+    }
+  }
 </style>

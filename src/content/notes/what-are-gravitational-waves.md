@@ -53,11 +53,11 @@ explosion or a perfectly round spinning star emits nothing; you need asymmetry.
 
 ## A spectrum of detectors
 
-| Frequency | Detector | Typical sources |
-| --- | --- | --- |
+| Frequency                      | Detector                    | Typical sources                                  |
+| ------------------------------ | --------------------------- | ------------------------------------------------ |
 | $10\ \text{Hz}$ – $\text{kHz}$ | LIGO, Virgo, KAGRA (ground) | stellar-mass black hole and neutron star mergers |
-| $\sim\text{mHz}$ | LISA (space, planned) | massive black-hole mergers, galactic binaries |
-| $\sim\text{nHz}$ | Pulsar timing arrays | supermassive black-hole binaries |
+| $\sim\text{mHz}$               | LISA (space, planned)       | massive black-hole mergers, galactic binaries    |
+| $\sim\text{nHz}$               | Pulsar timing arrays        | supermassive black-hole binaries                 |
 
 That pulsars appear at both ends of this story — the first indirect evidence and the newest
 window — is a big part of why I find them so fun to work on.
