@@ -10,6 +10,8 @@ export const SITE = {
   title: 'Sandeep Kumar Das // Portfolio',
   description: 'Sandeep Kumar Das — Physics undergraduate exploring spacetime through computation.',
   author: 'Sandeep Kumar Das',
+  /** Shown with a pin under the hero title. Set to '' to hide it. */
+  location: 'India',
   /** Served from `public/cv.pdf`. Replace that file to update the CV. */
   cvUrl: '/cv.pdf',
 } as const;
@@ -19,20 +21,36 @@ export const CONTACT = {
 } as const;
 
 /**
- * In-page sections of the homepage. `id` must match the section's HTML id.
- * Links are written as `/#id` so they also work from sub-pages (e.g. a note).
+ * Top navigation, in display order.
+ *  - `section`  → id of a homepage section; the link highlights while that section is on screen.
+ *  - `children` → turns the item into a "More" dropdown of plain links.
+ * Links to homepage sections are written `/#id` so they also work from other pages.
+ * To add a page to the dropdown, add one line to `children`.
  */
-export const NAV_LINKS = [
-  { id: 'home', label: 'Home' },
-  { id: 'featured', label: 'Featured' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'notes', label: 'Notes' },
-  { id: 'contact', label: 'Contact' },
-] as const;
+export type NavItem = {
+  label: string;
+  href?: string;
+  section?: string;
+  external?: boolean;
+  children?: readonly { label: string; href: string; external?: boolean }[];
+};
+
+export const NAV_LINKS: readonly NavItem[] = [
+  { label: 'About', href: '/about/' },
+  { label: 'Featured', href: '/#featured', section: 'featured' },
+  { label: 'Projects', href: '/#projects', section: 'projects' },
+  { label: 'Notes', href: '/#notes', section: 'notes' },
+  {
+    label: 'More',
+    // Gallery and whatever comes next go here.
+    children: [{ label: 'Resume', href: SITE.cvUrl, external: true }],
+  },
+  { label: 'Contact', href: '/#contact', section: 'contact' },
+];
 
 /** Links shown under "Explore" in the footer. */
 export const FOOTER_LINKS = [
-  { href: '/#home', label: 'Home' },
+  { href: '/about/', label: 'About' },
   { href: '/#featured', label: 'Featured' },
   { href: '/#projects', label: 'Projects' },
   { href: '/#notes', label: 'Notes' },

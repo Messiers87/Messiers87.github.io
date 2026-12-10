@@ -2,6 +2,7 @@
 /** Landing section: intro text, CTA buttons and avatar. */
 import { Image } from 'astro:assets';
 import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
 import SpacetimeGrid from '@/components/backgrounds/SpacetimeGrid.astro';
 import { FEATURES, SITE } from '@/config/site';
 // Importing an image from src/ (instead of linking to public/) lets Astro
@@ -18,6 +19,12 @@ import avatar from '@/assets/images/avatar.png';
       <p class="hero__intro">I'm Sandeep Kumar Das, and I enjoy</p>
       <h1 class="hero__title">Exploring spacetime through computation</h1>
       <p class="hero__role">Physics Undergraduate</p>
+      {SITE.location && (
+        <p class="hero__location">
+          <Icon name="map-pin" size={20} />
+          Based in {SITE.location}
+        </p>
+      )}
       <div class="hero__actions">
         <Button href="/#projects">Projects ↗</Button>
         <Button href={SITE.cvUrl} variant="secondary" target="_blank" rel="noopener">
@@ -72,12 +79,23 @@ import avatar from '@/assets/images/avatar.png';
     letter-spacing: -0.03em;
   }
   .hero__role {
-    margin: 28px 0 32px;
+    margin: 28px 0 12px;
     font-family: var(--font-display);
     font-weight: 700;
     font-size: var(--step-4);
     line-height: 1.2;
     letter-spacing: -0.02em;
+  }
+  .hero__location {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 32px;
+    font-size: var(--step-0);
+    opacity: 0.8;
+  }
+  .hero__location :global(svg) {
+    color: var(--color-pink); /* the pin picks up the avatar-ring colour */
   }
   .hero__actions {
     display: flex;
@@ -133,7 +151,11 @@ import avatar from '@/assets/images/avatar.png';
       line-height: 1.12;
     }
     .hero__role {
-      margin: 16px 0 28px;
+      margin: 16px 0 8px;
+    }
+    .hero__location {
+      justify-content: center;
+      margin-bottom: 28px;
     }
     .hero__actions {
       flex-direction: column;
