@@ -1,0 +1,238 @@
+---
+/**
+ * SpacetimeGrid: an animated "rubber sheet" background for the hero.
+ *
+ * A faint grid is bent by gravity wells, like the classic picture of mass
+ * curving spacetime:
+ *   - a heavy well centred on the element marked [data-gravity-well] (the avatar)
+ *   - a light companion that orbits it (a binary pulsar, drawn as a green dot)
+ *   - on desktop, a small well that follows the mouse
+ *
+ * Usage: place <SpacetimeGrid /> as the first child of a `position: relative`
+ * element. The canvas fills that element and sits on the background layer.
+ *
+ * Performance: draws on a <canvas> with requestAnimationFrame, pauses when the
+ * hero is off-screen or the tab is hidden, runs at ~30fps on touch devices, and
+ * draws a single still frame when the visitor prefers reduced motion.
+ */
+---
+
+<canvas class="spacetime" data-spacetime aria-hidden="true"></canvas>
+
+<style>
+  .spacetime {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-background);
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    /* fade out towards the bottom so the grid doesn't stop at a hard edge */
+    mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  }
+</style>
+
+<script>
+  /** A point mass that dents the grid. */
+  interface Well {
+    x: number;
+    y: number;
+    /** how far (px) it pulls grid lines at its strongest */
+    strength: number;
+    /** how wide the dent is (px) */
+    size: number;
+  }
+
+  // ---- Tunables -----------------------------------------------------------
+  const GRID_COLOR = 'rgba(255, 255, 255, 0.075)';
+  const GLOW_COLOR = '61, 207, 145'; // --color-green as "r, g, b"
+  const ORBIT_SECONDS = 18; // one companion orbit
+  const ORBIT_TILT = 0.55; // squash the orbit vertically (seen at an angle)
+  const CURSOR_FOLLOW = 0.08; // 0..1, how quickly the cursor well catches up
+  const TOUCH_FPS = 30;
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-spacetime]');
+  if (canvas) start(canvas);
+
+  function start(canvas: HTMLCanvasElement) {
+    const ctx = canvas.getContext('2d')!;
+    const host = canvas.parentElement!;
+    const anchor = host.querySelector<HTMLElement>('[data-gravity-well]');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hasMouse = matchMedia('(pointer: fine)').matches;
+
+    let width = 0;
+    let height = 0;
+    let spacing = 48;
+    let stars: HTMLCanvasElement | null = null;
+    const center = { x: 0, y: 0, radius: 100 }; // the avatar
+    const cursor = { x: 0, y: 0, targetX: 0, targetY: 0, pull: 0, inside: false };
+
+    // ---- Physics-ish: how much a grid point is dragged towards each well ----
+    // Displacement peaks at strength/2 at distance `size` and fades ~1/r after,
+    // so lines bend smoothly and never cross the well's centre.
+    function warp(px: number, py: number, wells: Well[]): [number, number] {
+      let x = px;
+      let y = py;
+      for (const well of wells) {
+        const dx = well.x - px;
+        const dy = well.y - py;
+        const k = (well.strength * well.size) / (dx * dx + dy * dy + well.size * well.size);
+        x += dx * k;
+        y += dy * k;
+      }
+      return [x, y];
+    }
+
+    function companionAt(time: number) {
+      const angle = (time / 1000 / ORBIT_SECONDS) * Math.PI * 2;
+      const orbit = center.radius * 1.9;
+      return { x: center.x + Math.cos(angle) * orbit, y: center.y + Math.sin(angle) * orbit * ORBIT_TILT };
+    }
+
+    // ---- Drawing ----------------------------------------------------------
+    function draw(time: number) {
+      ctx.clearRect(0, 0, width, height);
+      if (stars) ctx.drawImage(stars, 0, 0, width, height);
+
+      const companion = companionAt(time);
+      cursor.x += (cursor.targetX - cursor.x) * CURSOR_FOLLOW;
+      cursor.y += (cursor.targetY - cursor.y) * CURSOR_FOLLOW;
+      cursor.pull += ((cursor.inside ? 1 : 0) - cursor.pull) * CURSOR_FOLLOW;
+
+      const wells: Well[] = [
+        { x: center.x, y: center.y, strength: center.radius * 0.6, size: center.radius * 1.4 },
+        { x: companion.x, y: companion.y, strength: 26, size: 60 },
+      ];
+      if (cursor.pull > 0.01) wells.push({ x: cursor.x, y: cursor.y, strength: 36 * cursor.pull, size: 110 });
+
+      // soft glow around the central mass
+      const glow = ctx.createRadialGradient(
+        center.x,
+        center.y,
+        center.radius,
+        center.x,
+        center.y,
+        center.radius * 3.2,
+      );
+      glow.addColorStop(0, `rgba(${GLOW_COLOR}, 0.10)`);
+      glow.addColorStop(1, `rgba(${GLOW_COLOR}, 0)`);
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+
+      // the grid: every line is sampled in short steps so it can curve
+      const step = 12;
+      ctx.beginPath();
+      for (let gx = -spacing; gx <= width + spacing; gx += spacing) {
+        for (let gy = -spacing; gy <= height + spacing; gy += step) {
+          const [x, y] = warp(gx, gy, wells);
+          if (gy === -spacing) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+      }
+      for (let gy = -spacing; gy <= height + spacing; gy += spacing) {
+        for (let gx = -spacing; gx <= width + spacing; gx += step) {
+          const [x, y] = warp(gx, gy, wells);
+          if (gx === -spacing) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+      }
+      ctx.strokeStyle = GRID_COLOR;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // the companion itself
+      ctx.save();
+      ctx.shadowColor = `rgba(${GLOW_COLOR}, 0.9)`;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = `rgb(${GLOW_COLOR})`;
+      ctx.beginPath();
+      ctx.arc(companion.x, companion.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /** Stars never move, so they're painted once into an off-screen canvas. */
+    function paintStars(dpr: number) {
+      stars = document.createElement('canvas');
+      stars.width = width * dpr;
+      stars.height = height * dpr;
+      const s = stars.getContext('2d')!;
+      s.scale(dpr, dpr);
+      const count = Math.round((width * height) / 9000);
+      for (let i = 0; i < count; i++) {
+        s.fillStyle = `rgba(255, 255, 255, ${0.15 + Math.random() * 0.45})`;
+        s.beginPath();
+        s.arc(Math.random() * width, Math.random() * height, 0.4 + Math.random() * 0.9, 0, Math.PI * 2);
+        s.fill();
+      }
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = host.clientWidth;
+      height = host.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      spacing = width < 600 ? 36 : 48;
+
+      const hostBox = host.getBoundingClientRect();
+      if (anchor) {
+        const box = anchor.getBoundingClientRect();
+        center.x = box.left - hostBox.left + box.width / 2;
+        center.y = box.top - hostBox.top + box.height / 2;
+        center.radius = box.width / 2;
+      } else {
+        center.x = width * 0.7;
+        center.y = height * 0.5;
+      }
+      paintStars(dpr);
+      if (!running) draw(performance.now());
+    }
+
+    // ---- Animation loop: only while the hero is on screen ------------------
+    let running = false;
+    let onScreen = true;
+    let frame = 0;
+    let lastDraw = 0;
+
+    function loop(time: number) {
+      const minGap = hasMouse ? 0 : 1000 / TOUCH_FPS;
+      if (time - lastDraw >= minGap) {
+        draw(time);
+        lastDraw = time;
+      }
+      frame = requestAnimationFrame(loop);
+    }
+
+    function setRunning(should: boolean) {
+      if (reducedMotion || should === running) return;
+      running = should;
+      if (running) frame = requestAnimationFrame(loop);
+      else cancelAnimationFrame(frame);
+    }
+
+    new ResizeObserver(resize).observe(host);
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      setRunning(onScreen && !document.hidden);
+    }).observe(host);
+    document.addEventListener('visibilitychange', () => setRunning(onScreen && !document.hidden));
+
+    if (hasMouse) {
+      host.addEventListener('pointermove', (event) => {
+        const box = host.getBoundingClientRect();
+        cursor.targetX = event.clientX - box.left;
+        cursor.targetY = event.clientY - box.top;
+        if (!cursor.inside) {
+          // start the well at the pointer instead of sliding in from (0, 0)
+          cursor.x = cursor.targetX;
+          cursor.y = cursor.targetY;
+        }
+        cursor.inside = true;
+      });
+      host.addEventListener('pointerleave', () => (cursor.inside = false));
+    }
+  }
+</script>

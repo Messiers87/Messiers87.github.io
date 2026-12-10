@@ -50,7 +50,9 @@ const { color = '#ff5a6e' } = Astro.props;
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 9999;
+    /* Above backgrounds, behind text/cards/images (see the layer tokens in
+       tokens.css). It "walks behind" anything inside a .container. */
+    z-index: var(--z-buddy);
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.3s;

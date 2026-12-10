@@ -76,4 +76,6 @@ export const STATUS = {
 export const FEATURES = {
   /** Little crewmate that follows the mouse cursor (desktop only). */
   cursorBuddy: true,
+  /** Animated spacetime grid behind the landing section. */
+  spacetimeBackground: true,
 } as const;
