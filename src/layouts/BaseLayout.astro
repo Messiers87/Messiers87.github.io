@@ -5,12 +5,13 @@
  * Usage:
  *   <BaseLayout title="Notes" description="…">…page content…</BaseLayout>
  */
-import { Font } from 'astro:assets';
+import { Font, getImage } from 'astro:assets';
 import Nav from '@/components/layout/Nav.astro';
 import Footer from '@/components/layout/Footer.astro';
 import CursorBuddy from '@/components/fun/CursorBuddy.astro';
 import { FEATURES, SITE } from '@/config/site';
 import '@/styles/global.css';
+import avatar from '@/assets/images/avatar.png';
 
 interface Props {
   /** Page title; the site title is appended automatically. Omit on the homepage. */
@@ -21,6 +22,12 @@ interface Props {
 const { title, description = SITE.description } = Astro.props;
 const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Favicons generated from the avatar at build time (it's already circular with
+// transparent corners): a small one for browser tabs, a 180px one for iOS
+// "Add to Home Screen".
+const favicon = await getImage({ src: avatar, width: 64, height: 64, format: 'png' });
+const appleTouchIcon = await getImage({ src: avatar, width: 180, height: 180, format: 'png' });
 ---
 
 <!doctype html>
@@ -32,6 +39,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <meta name="author" content={SITE.author} />
     <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href={favicon.src} />
+    <link rel="apple-touch-icon" href={appleTouchIcon.src} />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
