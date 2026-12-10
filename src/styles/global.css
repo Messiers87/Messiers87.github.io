@@ -104,15 +104,3 @@ button {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-
-/* "VIEW ALL … >>" links under the projects and notes lists */
-.view-all {
-  display: inline-block;
-  align-self: flex-start;
-  color: var(--color-green);
-  font-size: var(--step-0);
-  padding-block: 12px;
-}
-.view-all:hover {
-  text-decoration: underline;
-}

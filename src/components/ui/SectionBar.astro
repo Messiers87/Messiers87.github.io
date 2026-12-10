@@ -5,21 +5,36 @@
  * The title sits inside `.container`, the same wrapper used by the nav and by
  * each section's body, so all left edges line up on the shared `--inset`.
  * (In the old index.html each bar had its own padding: 72/36/106px.)
+ *
+ * Optional `link` adds a "View all →" link on the right of the bar:
+ *   <SectionBar title="Projects" link={{ href: '/projects/', label: 'View all projects' }} />
+ * On phones the visible text shortens to "All"; screen readers always hear `label`.
  */
+import Icon from '@/components/ui/Icon.astro';
+
 interface Props {
   title: string;
   /** id of the heading, so the parent <section> can use aria-labelledby */
   id?: string;
+  link?: { href: string; label: string };
 }
 
-const { title, id } = Astro.props;
+const { title, id, link } = Astro.props;
 ---
 
 <div class="bar">
-  <div class="container">
+  <div class="container bar__inner">
     <h2 id={id} class="bar__title">
       {title}
     </h2>
+
+    {link && (
+      <a class="bar__link" href={link.href} aria-label={link.label}>
+        <span class="bar__link-long">View all</span>
+        <span class="bar__link-short">All</span>
+        <Icon name="arrow-right" size={20} />
+      </a>
+    )}
   </div>
 </div>
 
@@ -32,8 +47,47 @@ const { title, id } = Astro.props;
     border-top: 1px solid var(--color-green);
     border-bottom: 1px solid var(--color-green);
   }
+  .bar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
   .bar__title {
     font-size: var(--step-3);
     font-weight: 500;
+  }
+
+  .bar__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-block: 8px; /* taller hit area without changing the bar */
+    color: var(--color-green);
+    font-size: var(--step-0);
+  }
+  /* The arrow slides right a little on hover/focus */
+  .bar__link :global(svg) {
+    transition: transform 0.2s var(--ease);
+  }
+  .bar__link:hover :global(svg),
+  .bar__link:focus-visible :global(svg) {
+    transform: translateX(4px);
+  }
+  .bar__link:hover .bar__link-long {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .bar__link-short {
+    display: none;
+  }
+  @media (max-width: 600px) {
+    .bar__link-long {
+      display: none;
+    }
+    .bar__link-short {
+      display: inline;
+    }
   }
 </style>
