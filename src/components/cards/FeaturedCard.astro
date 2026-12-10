@@ -5,6 +5,7 @@
  */
 import { getImage } from 'astro:assets';
 import Icon from '@/components/ui/Icon.astro';
+import TagList from '@/components/ui/TagList.astro';
 import type { Project } from '@/lib/content';
 
 interface Props {
@@ -49,13 +50,9 @@ const coverImage = cover ? await getImage({ src: cover, format: 'webp', width: 1
   <div class="feature__info">
     <h3 class="feature__title">{title}</h3>
     <p class="feature__summary">{summary}</p>
-    {tags.length > 0 && (
-      <ul class="tags">
-        {tags.map((tag) => (
-          <li class="tag">{tag}</li>
-        ))}
-      </ul>
-    )}
+    <div class="feature__tags">
+      <TagList tags={tags} />
+    </div>
   </div>
 </article>
 
@@ -113,27 +110,8 @@ const coverImage = cover ? await getImage({ src: cover, format: 'webp', width: 1
     opacity: 0.9;
   }
 
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 12px 10px 0;
-    list-style: none;
-  }
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 34px;
-    min-width: 88px;
-    padding: 0 12px;
-    background: var(--color-btn-dark);
-    color: var(--color-green);
-    border: 1px solid var(--color-green);
-    border-radius: 10px;
-    font-size: var(--step--1);
-    font-weight: 400;
-    letter-spacing: 0.04em;
+  .feature__tags {
+    padding-top: 12px;
   }
 
   /* ---------- Glassmorphism action buttons ---------- */
@@ -216,11 +194,8 @@ const coverImage = cover ? await getImage({ src: cover, format: 'webp', width: 1
     .feature__summary {
       line-height: 1.45;
     }
-    .tags {
-      padding: 4px 0 0;
-    }
-    .tag {
-      min-width: 0;
+    .feature__tags {
+      padding-top: 4px;
     }
     .feature__actions {
       z-index: 1; /* stay above the info panel */

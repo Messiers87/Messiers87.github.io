@@ -2,7 +2,7 @@
 title: Schwarschild BlackHole Raytracer
 label: Project 1
 summary: Visualization of gravitational lensing in Schwarzschild spacetime. Implements simplfied geodesic integration in GLSL fragment shaders to simulate photon bending, accretion disk distortion and photo ring structure.
-tags: [REACT, THREE.JS]
+tags: [general-relativity, glsl, three.js, react]
 illustration: blackhole
 theme: light
 cover: ../../assets/images/blackhole.png

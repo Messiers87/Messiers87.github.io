@@ -1,0 +1,46 @@
+---
+/**
+ * A row of small coloured tag chips (languages, tools, topics).
+ *
+ * Tags take the site's pastel colours in turn (1st orange, 2nd pink, …), so
+ * every row looks varied. Tag text comes from a project's frontmatter
+ * `tags: [...]`; reorder the tags there to change which colour each gets.
+ */
+interface Props {
+  tags: readonly string[];
+}
+
+const { tags } = Astro.props;
+
+/** Pastel tokens from src/styles/tokens.css, used in this order */
+const PALETTE = ['--color-orange', '--color-pink', '--color-sky', '--color-lavender', '--color-green'];
+---
+
+{tags.length > 0 && (
+  <ul class="tags">
+    {tags.map((tag, i) => (
+      <li class="tag" style={`--tag-color: var(${PALETTE[i % PALETTE.length]})`}>
+        {tag}
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+  }
+  .tag {
+    padding: 0.35em 0.75em;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--tag-color);
+    font-size: var(--step--1);
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+</style>

@@ -2,7 +2,7 @@
 title: Pulsar Search with SPOTLIGHT
 label: Project 3
 summary: MS thesis at NCRA-TIFR. A Python pipeline for uGMRT observations that cleans catalogues and estimates flux, rms noise and SNR, building a census of known in-beam sources for the SPOTLIGHT pulsar search.
-tags: [PYTHON, ASTROPY, uGMRT]
+tags: [python, astropy, pandas, pulsar-search]
 illustration: isolated-pulsar
 theme: light
 order: 3

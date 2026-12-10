@@ -13,6 +13,7 @@
  *   touch    → first tap adds `.is-revealed`, second tap opens the link (small script below)
  */
 import Icon from '@/components/ui/Icon.astro';
+import TagList from '@/components/ui/TagList.astro';
 import Illustration from '@/components/illustrations/Illustration.astro';
 import { ILLUSTRATION_ACCENTS } from '@/components/illustrations/registry';
 import type { Project } from '@/lib/content';
@@ -47,13 +48,7 @@ const external = isExternal(href);
       <Icon name="arrow-up-right" size={22} />
     </div>
     <p class="card__summary">{summary}</p>
-    {tags.length > 0 && (
-      <ul class="card__tags">
-        {tags.map((tag) => (
-          <li>{tag}</li>
-        ))}
-      </ul>
-    )}
+    <TagList tags={tags} />
   </div>
 
   <div class="card__label" aria-hidden="true">
@@ -181,15 +176,6 @@ const external = isExternal(href);
     margin-top: auto;
     font-size: var(--step-0);
     line-height: 1.35;
-  }
-  .card__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    list-style: none;
-    font-size: var(--step--1);
-    font-weight: 400;
-    color: var(--color-green);
   }
 
   .card.is-revealed .card__details,
