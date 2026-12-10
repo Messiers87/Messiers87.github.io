@@ -31,6 +31,9 @@ import { NAV_LINKS } from '@/config/site';
       ))}
     </ul>
   </div>
+
+  <!-- Scroll progress: fills left → right over the bottom border as you scroll -->
+  <div class="progress" aria-hidden="true"></div>
 </nav>
 
 <style>
@@ -69,6 +72,35 @@ import { NAV_LINKS } from '@/config/site';
   .menu__link:hover,
   .menu__link[aria-current='true'] {
     color: var(--color-green);
+  }
+
+  /* ---------- Scroll progress bar ---------- */
+  .progress {
+    position: absolute;
+    left: 0;
+    bottom: -1px; /* exactly over the nav's 1px bottom border */
+    width: 100%;
+    height: 1px;
+    background: var(--color-pink);
+    transform-origin: left;
+    /* Fallback: the script sets --scroll-progress (0 → 1) in older browsers */
+    transform: scaleX(var(--scroll-progress, 0));
+  }
+  /* Modern browsers: a CSS scroll-driven animation, no JavaScript. The
+     animation's progress is tied to the page's scroll position instead of time. */
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: nav-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+  @keyframes nav-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
   }
 
   /* ---------- Mobile menu ---------- */
@@ -179,4 +211,30 @@ import { NAV_LINKS } from '@/config/site';
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') setOpen(false);
   });
+
+  // Scroll progress fallback for browsers without CSS scroll-driven animations
+  // (e.g. Firefox today). Updates at most once per frame while scrolling.
+  const progress = document.querySelector<HTMLElement>('.progress');
+  if (progress && !CSS.supports('animation-timeline: scroll()')) {
+    let queued = false;
+    const update = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.setProperty(
+        '--scroll-progress',
+        String(scrollable > 0 ? window.scrollY / scrollable : 0),
+      );
+      queued = false;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+  }
 </script>
