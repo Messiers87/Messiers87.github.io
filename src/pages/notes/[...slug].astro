@@ -58,12 +58,12 @@ const { Content } = await render(note);
   }
   .note-page__back {
     color: var(--color-green);
-    font-size: 18px;
+    font-size: var(--step-0);
   }
   .note-page__title {
     margin-top: 32px;
     font-family: var(--font-display);
-    font-size: clamp(32px, 4vw, 56px);
+    font-size: var(--step-5);
     line-height: 1.15;
     letter-spacing: -0.02em;
   }
@@ -78,7 +78,7 @@ const { Content } = await render(note);
   .prose {
     margin-top: 40px;
     font-weight: 400;
-    font-size: 19px;
+    font-size: var(--step-0);
     line-height: 1.7;
   }
   .prose :global(> * + *) {
@@ -139,7 +139,6 @@ const { Content } = await render(note);
     }
     .prose {
       margin-top: 28px;
-      font-size: 17px;
       line-height: 1.65;
     }
   }

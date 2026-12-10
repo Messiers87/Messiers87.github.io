@@ -142,7 +142,7 @@ const external = isExternal(href);
     padding: 0 25px;
     background: #000;
     border-radius: var(--radius);
-    font-size: clamp(18px, 2.05vw, 30px);
+    font-size: var(--step-2);
     transition:
       opacity 0.2s,
       transform 0.3s var(--ease);
@@ -174,12 +174,12 @@ const external = isExternal(href);
     flex-shrink: 0; /* keep the arrow full size next to long titles */
   }
   .card__details-title {
-    font-size: clamp(22px, 2.05vw, 30px);
+    font-size: var(--step-2);
     font-weight: 500;
   }
   .card__summary {
     margin-top: auto;
-    font-size: clamp(16px, 1.4vw, 20px);
+    font-size: var(--step-0);
     line-height: 1.35;
   }
   .card__tags {
@@ -187,7 +187,7 @@ const external = isExternal(href);
     flex-wrap: wrap;
     gap: 8px;
     list-style: none;
-    font-size: 13px;
+    font-size: var(--step--1);
     font-weight: 400;
     color: var(--color-green);
   }
@@ -221,19 +221,13 @@ const external = isExternal(href);
       gap: 12px;
       padding: 20px 18px;
     }
-    .card__details-title {
-      font-size: 20px;
-    }
     .card__summary {
-      font-size: 14px;
+      font-size: var(--step--1);
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 8;
       line-clamp: 8;
       overflow: hidden;
-    }
-    .card__tags {
-      font-size: 12px;
     }
   }
 </style>

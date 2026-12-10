@@ -23,6 +23,32 @@
   --font-body: var(--font-grotesk);
   --font-display: var(--font-inter);
 
+  /*
+   * Fluid type scale: every font size on the site is one of these steps.
+   * Each grows smoothly from a phone (360px wide) to a laptop (1440px):
+   *   clamp(size at 360px, formula in between, size at 1440px)
+   * Neighbouring steps differ by ~1.2× on phones and ~1.25× on desktop, which
+   * keeps headings, body and labels in proportion at every screen size.
+   *
+   *   step    phone → desktop   used for
+   *   -1      13 → 14px         tags, captions, legal bar
+   *    0      16 → 18px         body text, nav links, footer links
+   *    1      18 → 22px         logo, lead text, buttons
+   *    2      20 → 26px         card titles, note rows, hero intro
+   *    3      23 → 32px         section titles, featured title
+   *    4      27 → 40px         hero subtitle, footer name, CTA
+   *    5      32 → 52px         note page titles
+   *    6      38 → 64px         hero headline
+   */
+  --step--1: clamp(0.8125rem, 0.7917rem + 0.0926vw, 0.875rem);
+  --step-0: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem);
+  --step-1: clamp(1.125rem, 1.0417rem + 0.3704vw, 1.375rem);
+  --step-2: clamp(1.25rem, 1.125rem + 0.5556vw, 1.625rem);
+  --step-3: clamp(1.4375rem, 1.25rem + 0.8333vw, 2rem);
+  --step-4: clamp(1.6875rem, 1.4167rem + 1.2037vw, 2.5rem);
+  --step-5: clamp(2rem, 1.5833rem + 1.8519vw, 3.25rem);
+  --step-6: clamp(2.375rem, 1.8333rem + 2.4074vw, 4rem);
+
   /* Layout */
   --content-max: 1469px; /* max width of section content (sections themselves are full-bleed) */
   /* horizontal content inset — shared by nav, section bars and content */
@@ -32,6 +58,13 @@
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Layers (z-index), bottom → top. The cursor buddy walks above backgrounds
+     but behind text, images and cards; the sticky nav covers everything. */
+  --z-background: 0;
+  --z-buddy: 1;
+  --z-content: 2;
+  --z-nav: 10;
 }
 
 /* Phones: a slimmer nav/section bar leaves more of the small screen for content */
