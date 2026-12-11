@@ -1,7 +1,7 @@
 ---
 title: How Do We Search for Isolated Pulsars?
 description: How do we search for isolated pulsars?
-date: 2026-03-14
+date: 2026-07-14
 tags: [pulsars, signal processing, surveys]
 ---
 

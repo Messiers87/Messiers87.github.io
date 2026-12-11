@@ -16,7 +16,7 @@ interface Props {
   title: string;
   /** id of the heading, so the parent <section> can use aria-labelledby */
   id?: string;
-  link?: { href: string; label: string };
+  link?: { href: string; label: string; /** left arrow + "Back to home" style */ back?: boolean };
 }
 
 const { title, id, link } = Astro.props;
@@ -29,10 +29,15 @@ const { title, id, link } = Astro.props;
     </h2>
 
     {link && (
-      <a class="bar__link" href={link.href} aria-label={link.label}>
-        <span class="bar__link-long">View all</span>
-        <span class="bar__link-short">All</span>
-        <Icon name="arrow-right" size={20} />
+      <a
+        class:list={['bar__link', { 'bar__link--back': link.back }]}
+        href={link.href}
+        aria-label={link.label}
+      >
+        {link.back && <Icon name="arrow-left" size={20} />}
+        <span class="bar__link-long">{link.back ? 'Back to home' : 'View all'}</span>
+        <span class="bar__link-short">{link.back ? 'Home' : 'All'}</span>
+        {!link.back && <Icon name="arrow-right" size={20} />}
       </a>
     )}
   </div>
@@ -73,6 +78,11 @@ const { title, id, link } = Astro.props;
   .bar__link:hover :global(svg),
   .bar__link:focus-visible :global(svg) {
     transform: translateX(4px);
+  }
+  /* Back links slide left instead */
+  .bar__link--back:hover :global(svg),
+  .bar__link--back:focus-visible :global(svg) {
+    transform: translateX(-4px);
   }
   .bar__link:hover .bar__link-long {
     text-decoration: underline;

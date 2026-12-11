@@ -1,5 +1,5 @@
 ---
-/** "/notes/" — every published note, newest first. */
+/** "/notes/" — every published note, oldest first. */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionBar from '@/components/ui/SectionBar.astro';
 import NoteRow from '@/components/cards/NoteRow.astro';
@@ -10,7 +10,11 @@ const notes = await getNotes();
 
 <BaseLayout title="Notes" description="Notes and write-ups by Sandeep Kumar Das.">
   <section class="screen" aria-labelledby="notes-title">
-    <SectionBar title="Notes & WriteUp" id="notes-title" />
+    <SectionBar
+      title="Notes & WriteUp"
+      id="notes-title"
+      link={{ href: '/', label: 'Back to home', back: true }}
+    />
     <div class="container page-body">
       {notes.map((note) => (
         <NoteRow note={note} />

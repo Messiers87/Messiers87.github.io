@@ -1,7 +1,7 @@
 ---
 title: What Are Gravitational Waves?
 description: What are gravitational waves?
-date: 2026-01-18
+date: 2026-05-18
 tags: [general relativity, gravitational waves]
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: How Do We Search for Binary Pulsars?
 description: How do we search for binary pulsars?
-date: 2026-02-15
+date: 2026-12-15
 tags: [pulsars, binaries, signal processing]
 ---
 

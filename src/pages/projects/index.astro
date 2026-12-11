@@ -10,7 +10,11 @@ const projects = await getProjects();
 
 <BaseLayout title="Projects" description="Projects by Sandeep Kumar Das.">
   <section class="screen" aria-labelledby="projects-title">
-    <SectionBar title="Projects" id="projects-title" />
+    <SectionBar
+      title="Projects"
+      id="projects-title"
+      link={{ href: '/', label: 'Back to home', back: true }}
+    />
     <div class="container page-body">
       <!-- Which wording shows depends on the device (see the @media rules below) -->
       <p class="page-hint">

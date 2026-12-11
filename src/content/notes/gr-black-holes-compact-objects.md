@@ -1,7 +1,7 @@
 ---
 title: General Relativity, Black Holes and Compact Objects
 description: Intro to GR, black holes & compact objects
-date: 2026-05-10
+date: 2026-04-10
 tags: [general relativity, black holes]
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: What Are Pulsars?
 description: What are pulsars?
-date: 2026-04-12
+date: 2026-06-12
 tags: [pulsars, neutron stars]
 ---
 

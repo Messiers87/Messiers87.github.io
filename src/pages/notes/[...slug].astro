@@ -17,7 +17,7 @@ import 'katex/dist/katex.min.css';
 
 export const getStaticPaths = (async () => {
   const notes = await getNotes();
-  // `notes` is ordered like the list on the site (newest first), so the note
+  // `notes` is ordered like the list on the site (oldest first), so the note
   // after this one in the array is the "next" one down the list.
   return notes.map((note, i) => ({
     params: { slug: note.id },
