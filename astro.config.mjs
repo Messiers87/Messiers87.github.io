@@ -4,6 +4,8 @@ import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
+import sitemap from '@astrojs/sitemap';
+
 /**
  * Astro configuration.
  * Docs: https://docs.astro.build/en/reference/configuration-reference/
@@ -72,4 +74,6 @@ export default defineConfig({
       },
     },
   ],
+
+  integrations: [sitemap()],
 });
