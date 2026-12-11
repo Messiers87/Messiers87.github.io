@@ -37,16 +37,37 @@ export type NavItem = {
 
 export const NAV_LINKS: readonly NavItem[] = [
   { label: 'About', href: '/about/' },
+  { label: 'Skills', href: '/#skills', section: 'skills' },
   { label: 'Featured', href: '/#featured', section: 'featured' },
   { label: 'Projects', href: '/#projects', section: 'projects' },
-  { label: 'Notes', href: '/#notes', section: 'notes' },
   {
     label: 'More',
-    // Gallery and whatever comes next go here.
-    children: [{ label: 'Resume', href: SITE.cvUrl, external: true }],
+    children: [
+      { label: 'Notes', href: '/notes/' },
+      { label: 'Gallery', href: '/gallery/' },
+    ],
   },
   { label: 'Contact', href: '/#contact', section: 'contact' },
 ];
+
+/**
+ * Skills section on the homepage: one card per group, one chip per item.
+ * Edit freely; the section renders whatever is here.
+ */
+export const SKILLS = [
+  { title: 'Languages', items: ['python', 'c++', 'glsl', 'javascript'] },
+  { title: 'Libraries & tools', items: ['astropy', 'pandas', 'three.js', 'react', 'astro', 'git'] },
+  {
+    title: 'Research areas',
+    items: [
+      'general relativity',
+      'gravitational lensing',
+      'pulsar searches',
+      'radio astronomy',
+      'orbital dynamics',
+    ],
+  },
+] as const;
 
 /** Links shown under "Explore" in the footer. */
 export const FOOTER_LINKS = [

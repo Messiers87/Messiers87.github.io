@@ -1,0 +1,58 @@
+---
+/**
+ * Skills: grouped chips (languages, tools, research areas).
+ * The content comes from SKILLS in src/config/site.ts.
+ */
+import SectionBar from '@/components/ui/SectionBar.astro';
+import TagList from '@/components/ui/TagList.astro';
+import { SKILLS } from '@/config/site';
+---
+
+<section class="screen" id="skills" aria-labelledby="skills-title">
+  <SectionBar title="Skills" id="skills-title" />
+  <div class="container skills__body">
+    <div class="skills__grid">
+      {SKILLS.map((group) => (
+        <div class="skills__group">
+          <h3 class="skills__title">{group.title}</h3>
+          <TagList tags={group.items} />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .skills__body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding-block: 48px;
+  }
+  .skills__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 24px;
+    width: 100%;
+  }
+  .skills__group {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 28px;
+    background: var(--color-bg-deep);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius);
+  }
+  .skills__title {
+    color: var(--color-green);
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+
+  @media (max-width: 600px) {
+    .skills__group {
+      padding: 22px;
+    }
+  }
+</style>
