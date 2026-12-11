@@ -23,7 +23,7 @@ export async function getFeaturedProject(): Promise<Project | undefined> {
   return (await getProjects()).find((p) => p.data.featured);
 }
 
-/** All published notes, newest first. */
+/** All published notes, newest first (reading order). */
 export async function getNotes(): Promise<Note[]> {
   const notes = await getCollection('notes', isPublished);
   return notes.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());

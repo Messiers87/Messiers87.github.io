@@ -2,7 +2,7 @@
 title: Eccentric Binary Pulsar Detectability
 label: Project 2
 summary: A C++ simulation of compact binary orbits that computes the weighted gamma factor across orbital phases for velocity searches, reproducing Bagchi et al. (2013) on how orbital motion degrades pulsar signals.
-tags: [C++, KEPLERIAN DYNAMICS, IMSc]
+tags: [c++, binary-pulsars, keplerian-dynamics]
 illustration: binary-pulsar
 theme: dark
 repo: https://github.com/Messiers87/binary-pulsar-analysis

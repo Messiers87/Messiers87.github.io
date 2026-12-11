@@ -11,16 +11,13 @@ const { notes } = Astro.props;
 ---
 
 <section class="screen" id="notes" aria-labelledby="notes-title">
-  <SectionBar title="Notes & WriteUp" id="notes-title" />
+  <SectionBar title="Notes & WriteUp" id="notes-title" link={{ href: '/notes/', label: 'View all notes' }} />
   <div class="container notes__body">
     <div class="notes__list">
       {notes.map((note) => (
         <NoteRow note={note} />
       ))}
     </div>
-    <a class="view-all" href="/notes/">
-      VIEW ALL NOTES &gt;&gt;
-    </a>
   </div>
 </section>
 
@@ -30,7 +27,6 @@ const { notes } = Astro.props;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 35px;
     padding-block: 40px;
   }
   .notes__list {

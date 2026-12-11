@@ -6,7 +6,13 @@
  * mobile menu. Astro bundles component <script> tags as ES modules and
  * includes each one once per page, no matter how many times the component is used.
  */
+import Icon from '@/components/ui/Icon.astro';
 import { NAV_LINKS } from '@/config/site';
+
+// A link to another page (e.g. /about/) is "current" when we're on that page.
+// Section links (/#projects) are handled by the script below instead.
+const path = Astro.url.pathname;
+const isCurrentPage = (href?: string) => !!href && !href.includes('#') && href === path;
 ---
 
 <nav class="nav" aria-label="Main">
@@ -22,22 +28,58 @@ import { NAV_LINKS } from '@/config/site';
     </button>
 
     <ul class="menu" id="main-menu">
-      {NAV_LINKS.map(({ id, label }) => (
-        <li>
-          <a class="menu__link" href={`/#${id}`} data-section={id}>
-            {label}
-          </a>
+      {NAV_LINKS.map((item) => (
+        <li class:list={{ more: item.children }}>
+          {item.children ? (
+            <>
+              <button
+                class="menu__link more__button"
+                type="button"
+                aria-expanded="false"
+                aria-controls="more-menu"
+              >
+                {item.label}
+                <Icon name="chevron-down" size={16} />
+              </button>
+              <ul class="more__menu" id="more-menu">
+                {item.children.map((child) => (
+                  <li>
+                    <a
+                      class="menu__link"
+                      href={child.href}
+                      target={child.external ? '_blank' : undefined}
+                      rel={child.external ? 'noopener noreferrer' : undefined}
+                    >
+                      {child.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <a
+              class="menu__link"
+              href={item.href}
+              data-section={item.section}
+              aria-current={isCurrentPage(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          )}
         </li>
       ))}
     </ul>
   </div>
+
+  <!-- Scroll progress: fills left → right over the bottom border as you scroll -->
+  <div class="progress" aria-hidden="true"></div>
 </nav>
 
 <style>
   .nav {
     position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: var(--z-nav);
     background: var(--color-bg);
     border-bottom: 1px solid var(--color-green);
   }
@@ -50,7 +92,7 @@ import { NAV_LINKS } from '@/config/site';
 
   .logo {
     padding-block: 10px;
-    font-size: clamp(16px, 2.05vw, 30px);
+    font-size: var(--step-1);
     white-space: nowrap;
   }
   .logo__accent {
@@ -61,14 +103,90 @@ import { NAV_LINKS } from '@/config/site';
     display: flex;
     gap: clamp(18px, 3.4vw, 50px);
     list-style: none;
-    font-size: clamp(15px, 1.5vw, 22px);
+    font-size: var(--step-0);
   }
   .menu__link {
     transition: color 0.2s;
   }
   .menu__link:hover,
-  .menu__link[aria-current='true'] {
+  .menu__link[aria-current] {
     color: var(--color-green);
+  }
+
+  /* ---------- "More" dropdown (desktop) ---------- */
+  .more {
+    position: relative;
+  }
+  .more__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .more__button :global(svg) {
+    transition: transform 0.2s var(--ease);
+  }
+  .more__button[aria-expanded='true'] :global(svg) {
+    transform: rotate(180deg);
+  }
+  .more__menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 12px);
+    right: -16px;
+    min-width: 170px;
+    padding: 8px;
+    list-style: none;
+    background: var(--color-bg);
+    border: 1px solid var(--color-green);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  }
+  .more__menu .menu__link {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .more__menu .menu__link:hover {
+    background: rgba(61, 207, 145, 0.1);
+  }
+  /* Open by click (script sets aria-expanded) or hover on devices that hover */
+  .more__button[aria-expanded='true'] + .more__menu {
+    display: block;
+  }
+  @media (hover: hover) {
+    .more:hover .more__menu {
+      display: block;
+    }
+  }
+
+  /* ---------- Scroll progress bar ---------- */
+  .progress {
+    position: absolute;
+    left: 0;
+    bottom: -1px; /* exactly over the nav's 1px bottom border */
+    width: 100%;
+    height: 1px;
+    background: var(--color-pink);
+    transform-origin: left;
+    /* Fallback: the script sets --scroll-progress (0 → 1) in older browsers */
+    transform: scaleX(var(--scroll-progress, 0));
+  }
+  /* Modern browsers: a CSS scroll-driven animation, no JavaScript. The
+     animation's progress is tied to the page's scroll position instead of time. */
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: nav-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+  @keyframes nav-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
   }
 
   /* ---------- Mobile menu ---------- */
@@ -134,10 +252,29 @@ import { NAV_LINKS } from '@/config/site';
       padding: 8px var(--inset) 16px;
       background: var(--color-bg);
       border-bottom: 1px solid var(--color-green);
-      font-size: 20px;
+      font-size: var(--step-1);
     }
     .menu-toggle[aria-expanded='true'] + .menu {
       display: flex;
+    }
+    /* In the phone menu "More" is just a label; its links are always visible */
+    /* `.more .more__button` is more specific than the generic `.menu__link`
+       rule below (the button has both classes), so this display:none wins. */
+    .more .more__button {
+      display: none;
+    }
+    .more__menu {
+      display: block;
+      position: static;
+      min-width: 0;
+      padding: 0 0 0 16px;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .more__menu .menu__link {
+      padding: 12px 0;
+      opacity: 0.85;
     }
     .menu__link {
       display: block;
@@ -170,6 +307,16 @@ import { NAV_LINKS } from '@/config/site';
     if (section) observer.observe(section);
   });
 
+  // "More" dropdown (desktop): toggle on click, close on outside click or Escape.
+  const moreButton = document.querySelector<HTMLButtonElement>('.more__button');
+  const setMoreOpen = (open: boolean) => moreButton?.setAttribute('aria-expanded', String(open));
+  moreButton?.addEventListener('click', () =>
+    setMoreOpen(moreButton.getAttribute('aria-expanded') !== 'true'),
+  );
+  document.addEventListener('click', (event) => {
+    if (!(event.target as Element).closest('.more')) setMoreOpen(false);
+  });
+
   // Mobile menu: open/close with the toggle; close after picking a link or pressing Escape.
   const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
   const setOpen = (open: boolean) => toggle?.setAttribute('aria-expanded', String(open));
@@ -177,6 +324,35 @@ import { NAV_LINKS } from '@/config/site';
   toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
   links.forEach((link) => link.addEventListener('click', () => setOpen(false)));
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') setOpen(false);
+    if (event.key === 'Escape') {
+      setOpen(false);
+      setMoreOpen(false);
+    }
   });
+
+  // Scroll progress fallback for browsers without CSS scroll-driven animations
+  // (e.g. Firefox today). Updates at most once per frame while scrolling.
+  const progress = document.querySelector<HTMLElement>('.progress');
+  if (progress && !CSS.supports('animation-timeline: scroll()')) {
+    let queued = false;
+    const update = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.setProperty(
+        '--scroll-progress',
+        String(scrollable > 0 ? window.scrollY / scrollable : 0),
+      );
+      queued = false;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+  }
 </script>

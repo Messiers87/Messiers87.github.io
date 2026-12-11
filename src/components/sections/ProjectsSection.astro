@@ -1,6 +1,7 @@
 ---
 import SectionBar from '@/components/ui/SectionBar.astro';
 import ProjectCard from '@/components/cards/ProjectCard.astro';
+import Icon from '@/components/ui/Icon.astro';
 import type { Project } from '@/lib/content';
 
 interface Props {
@@ -11,16 +12,27 @@ const { projects } = Astro.props;
 ---
 
 <section class="screen" id="projects" aria-labelledby="projects-title">
-  <SectionBar title="Projects" id="projects-title" />
+  <SectionBar
+    title="Projects"
+    id="projects-title"
+    link={{ href: '/projects/', label: 'View all projects' }}
+  />
   <div class="container projects__body">
     <div class="projects__grid">
       {projects.map((project) => (
         <ProjectCard project={project} />
       ))}
+
+      <!-- Phones only: the last stop of the swipe row invites you to see more -->
+      <a class="all-card" href="/projects/">
+        <span>
+          All
+          <br />
+          projects
+        </span>
+        <Icon name="arrow-up-right" size={28} />
+      </a>
     </div>
-    <a class="view-all" href="/projects/">
-      VIEW ALL PROJECTS &gt;&gt;
-    </a>
   </div>
 </section>
 
@@ -30,14 +42,18 @@ const { projects } = Astro.props;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 24px;
-    padding-block: 62px 40px;
+    padding-block: 62px;
   }
   .projects__grid {
     display: flex;
     justify-content: center;
     gap: 50px;
     padding: 10px;
+  }
+
+  /* "All projects" ghost card: hidden on bigger screens (the bar link is enough) */
+  .all-card {
+    display: none;
   }
 
   @media (max-width: 900px) {
@@ -69,9 +85,35 @@ const { projects } = Astro.props;
     .projects__grid::-webkit-scrollbar {
       display: none;
     }
-    .projects__grid > :global(.card) {
+    .projects__grid > :global(.card),
+    .all-card {
       flex: 0 0 78%;
       scroll-snap-align: start;
+    }
+
+    /* Same size as a project card, dashed outline; fills green when pressed */
+    .all-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      aspect-ratio: 360 / 503;
+      border: 2px dashed rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius);
+      color: var(--color-green);
+      font-size: var(--step-2);
+      text-align: center;
+      transition:
+        background-color 0.2s,
+        border-color 0.2s,
+        color 0.2s;
+    }
+    .all-card:active,
+    .all-card:focus-visible {
+      background: var(--color-green);
+      border-color: var(--color-green);
+      color: var(--color-bg);
     }
   }
 </style>

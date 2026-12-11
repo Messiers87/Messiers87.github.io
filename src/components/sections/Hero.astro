@@ -2,7 +2,9 @@
 /** Landing section: intro text, CTA buttons and avatar. */
 import { Image } from 'astro:assets';
 import Button from '@/components/ui/Button.astro';
-import { SITE } from '@/config/site';
+import Icon from '@/components/ui/Icon.astro';
+import SpacetimeGrid from '@/components/backgrounds/SpacetimeGrid.astro';
+import { FEATURES, SITE } from '@/config/site';
 // Importing an image from src/ (instead of linking to public/) lets Astro
 // optimise it: <Image> outputs compressed WebP files in several sizes plus a
 // srcset, so a phone downloads the small one.
@@ -10,11 +12,19 @@ import avatar from '@/assets/images/avatar.png';
 ---
 
 <header class="hero screen" id="home">
+  {FEATURES.spacetimeBackground && <SpacetimeGrid />}
+
   <div class="container hero__inner">
     <div class="hero__text">
       <p class="hero__intro">I'm Sandeep Kumar Das, and I enjoy</p>
       <h1 class="hero__title">Exploring spacetime through computation</h1>
       <p class="hero__role">Physics Undergraduate</p>
+      {SITE.location && (
+        <p class="hero__location">
+          <Icon name="map-pin" size={20} />
+          Based in {SITE.location}
+        </p>
+      )}
       <div class="hero__actions">
         <Button href="/#projects">Projects ↗</Button>
         <Button href={SITE.cvUrl} variant="secondary" target="_blank" rel="noopener">
@@ -27,7 +37,8 @@ import avatar from '@/assets/images/avatar.png';
       class="hero__avatar"
       src={avatar}
       widths={[168, 336, 404]}
-      sizes="(max-width: 600px) 168px, 404px"
+      sizes="(max-width: 600px) 168px, 360px"
+      data-gravity-well
       alt="Portrait of Sandeep Kumar Das"
       loading="eager"
       fetchpriority="high"
@@ -37,6 +48,10 @@ import avatar from '@/assets/images/avatar.png';
 
 <style>
   .hero {
+    /* positioned so the background canvas can fill it; no z-index, so the
+       hero doesn't trap the cursor buddy in its own layer */
+    position: relative;
+    overflow: hidden;
     background: var(--color-bg);
     justify-content: center;
   }
@@ -51,7 +66,7 @@ import avatar from '@/assets/images/avatar.png';
     max-width: 848px;
   }
   .hero__intro {
-    font-size: clamp(20px, 2.45vw, 36px);
+    font-size: var(--step-2);
     line-height: 1;
     margin-bottom: 24px;
   }
@@ -59,17 +74,28 @@ import avatar from '@/assets/images/avatar.png';
     max-width: 764px;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: clamp(38px, 4.9vw, 72px);
-    line-height: 1.2;
+    font-size: var(--step-6);
+    line-height: 1.1;
     letter-spacing: -0.03em;
   }
   .hero__role {
-    margin: 28px 0 32px;
+    margin: 28px 0 12px;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: clamp(26px, 3.27vw, 48px);
+    font-size: var(--step-4);
     line-height: 1.2;
     letter-spacing: -0.02em;
+  }
+  .hero__location {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 32px;
+    font-size: var(--step-0);
+    opacity: 0.8;
+  }
+  .hero__location :global(svg) {
+    color: var(--color-pink); /* the pin picks up the avatar-ring colour */
   }
   .hero__actions {
     display: flex;
@@ -78,7 +104,7 @@ import avatar from '@/assets/images/avatar.png';
   }
   .hero__avatar {
     flex-shrink: 0;
-    width: clamp(220px, 27.5vw, 404px);
+    width: clamp(220px, 25vw, 360px);
     height: auto;
     aspect-ratio: 1;
     border-radius: 50%;
@@ -116,18 +142,20 @@ import avatar from '@/assets/images/avatar.png';
       margin: 10px;
     }
     .hero__intro {
-      font-size: 18px;
+      font-size: var(--step-1); /* one size down so the line doesn't wrap */
       line-height: 1.3;
       margin-bottom: 12px;
       opacity: 0.85;
     }
     .hero__title {
-      font-size: clamp(34px, 10vw, 42px);
       line-height: 1.12;
     }
     .hero__role {
-      font-size: 22px;
-      margin: 16px 0 28px;
+      margin: 16px 0 8px;
+    }
+    .hero__location {
+      justify-content: center;
+      margin-bottom: 28px;
     }
     .hero__actions {
       flex-direction: column;
@@ -135,8 +163,6 @@ import avatar from '@/assets/images/avatar.png';
     }
     .hero__actions :global(.btn) {
       width: 100%;
-      height: 54px;
-      font-size: 19px;
     }
   }
 </style>

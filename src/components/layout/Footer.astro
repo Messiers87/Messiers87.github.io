@@ -51,7 +51,7 @@ const grid = await getImage({ src: footerGrid, format: 'webp' });
                   target={isExternal(href) ? '_blank' : undefined}
                   rel={isExternal(href) ? 'noopener noreferrer' : undefined}
                 >
-                  <Icon name={icon} size={40} />
+                  <Icon name={icon} size={32} />
                 </a>
               </li>
             ))}
@@ -92,6 +92,9 @@ const grid = await getImage({ src: footerGrid, format: 'webp' });
     width: calc(100% - 20px);
     max-width: 1429px;
     margin-block: auto;
+    /* not inside a .container, so join the content layer explicitly */
+    position: relative;
+    z-index: var(--z-content);
   }
 
   /* ---------- CTA ---------- */
@@ -107,10 +110,11 @@ const grid = await getImage({ src: footerGrid, format: 'webp' });
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: flex-start; /* button keeps its own width instead of stretching */
     gap: 20px;
   }
   .cta__title {
-    font-size: clamp(28px, 3.27vw, 48px);
+    font-size: var(--step-4);
     font-weight: 700;
     line-height: 1.28;
     max-width: 712px;
@@ -122,9 +126,7 @@ const grid = await getImage({ src: footerGrid, format: 'webp' });
   /* :global() is needed because the class is applied inside <Button>, whose
      markup belongs to a different component scope. */
   .cta :global(.cta__button) {
-    width: clamp(220px, 23.2vw, 341px);
-    height: 79px;
-    font-size: clamp(24px, 2.45vw, 36px);
+    min-width: 240px;
   }
 
   /* ---------- Bottom box ---------- */
@@ -150,7 +152,7 @@ const grid = await getImage({ src: footerGrid, format: 'webp' });
   .footer__heading {
     width: 175px;
     flex-shrink: 0;
-    font-size: clamp(26px, 2.45vw, 36px);
+    font-size: var(--step-2);
     font-weight: 700;
   }
   .footer__links,
@@ -161,7 +163,7 @@ const grid = await getImage({ src: footerGrid, format: 'webp' });
   }
   .footer__links a {
     display: inline-block;
-    font-size: clamp(16px, 1.63vw, 24px);
+    font-size: var(--step-0);
     padding-right: 10px;
     transition: color 0.2s;
   }
@@ -183,7 +185,7 @@ const grid = await getImage({ src: footerGrid, format: 'webp' });
     filter: brightness(1.15) drop-shadow(0 4px 12px var(--social-color));
   }
   .footer__name {
-    font-size: clamp(32px, 3.27vw, 48px);
+    font-size: var(--step-4);
     font-weight: 700;
     line-height: 1.28;
   }
@@ -192,7 +194,7 @@ const grid = await getImage({ src: footerGrid, format: 'webp' });
   .legal {
     width: 100%;
     background: var(--color-bg-deep);
-    font-size: clamp(14px, 1.2vw, 18px);
+    font-size: var(--step--1);
   }
   .legal__inner {
     display: flex;
@@ -227,13 +229,8 @@ const grid = await getImage({ src: footerGrid, format: 'webp' });
       padding: 32px 22px;
       gap: 18px;
     }
-    .cta__title {
-      font-size: 24px;
-    }
     .cta :global(.cta__button) {
       width: 100%;
-      height: 52px;
-      font-size: 20px;
     }
     .footer__bottom {
       min-height: 0;
@@ -251,7 +248,7 @@ const grid = await getImage({ src: footerGrid, format: 'webp' });
     }
     .footer__heading {
       width: auto;
-      font-size: 13px;
+      font-size: var(--step--1);
       letter-spacing: 0.12em;
       text-transform: uppercase;
       opacity: 0.6;
@@ -261,7 +258,6 @@ const grid = await getImage({ src: footerGrid, format: 'webp' });
       gap: 4px 14px;
     }
     .footer__links a {
-      font-size: 16px;
       padding-right: 0;
     }
     .footer__socials {
@@ -270,12 +266,6 @@ const grid = await getImage({ src: footerGrid, format: 'webp' });
     .social :global(svg) {
       width: 30px;
       height: 30px;
-    }
-    .footer__name {
-      font-size: 26px;
-    }
-    .legal {
-      font-size: 13px;
     }
     .legal__inner {
       flex-wrap: nowrap;
