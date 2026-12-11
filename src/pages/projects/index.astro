@@ -12,29 +12,66 @@ const projects = await getProjects();
   <section class="screen" aria-labelledby="projects-title">
     <SectionBar title="Projects" id="projects-title" />
     <div class="container page-body">
-      {projects.map((project) => (
-        <ProjectCard project={project} />
-      ))}
+      <!-- Which wording shows depends on the device (see the @media rules below) -->
+      <p class="page-hint">
+        <span class="page-hint__mouse">Hover over a card to see what it's about, click to open it.</span>
+        <span class="page-hint__touch">Tap a card to see what it's about, tap again to open it.</span>
+      </p>
+
+      <div class="page-grid">
+        {projects.map((project) => (
+          <ProjectCard project={project} />
+        ))}
+      </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
   .page-body {
+    padding-block: 40px 72px;
+  }
+
+  .page-hint {
+    margin-bottom: 40px;
+    color: var(--color-green);
+    font-size: var(--step-0);
+  }
+  .page-hint__touch {
+    display: none;
+  }
+  /* Touch-only devices have no hover, so the hint switches wording */
+  @media (hover: none) {
+    .page-hint__mouse {
+      display: none;
+    }
+    .page-hint__touch {
+      display: inline;
+    }
+  }
+
+  /* Three 361px cards + two 40px gaps = 1163px, which fits the 1171px content
+     width, so all three sit on one row. Narrower screens wrap to 2 then 1 column. */
+  .page-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 361px));
     justify-content: center;
-    gap: 50px;
-    padding-block: 62px;
+    gap: 40px;
   }
   /* Cards are flex items on the homepage; in a grid they just fill their cell */
-  .page-body > :global(.card) {
+  .page-grid > :global(.card) {
     max-width: none;
   }
+
   @media (max-width: 600px) {
     .page-body {
-      gap: 28px;
-      padding-block: 32px 48px;
+      padding-block: 28px 48px;
+    }
+    .page-hint {
+      margin-bottom: 24px;
+    }
+    .page-grid {
+      gap: 24px;
     }
   }
 </style>
