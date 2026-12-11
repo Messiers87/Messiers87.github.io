@@ -40,11 +40,8 @@ export const NAV_LINKS: readonly NavItem[] = [
   { label: 'Featured', href: '/#featured', section: 'featured' },
   { label: 'Projects', href: '/#projects', section: 'projects' },
   { label: 'Notes', href: '/#notes', section: 'notes' },
-  {
-    label: 'More',
-    // Gallery and whatever comes next go here.
-    children: [{ label: 'Resume', href: SITE.cvUrl, external: true }],
-  },
+  // ver2 idea: a "More" dropdown. Add { label: 'More', children: [...] } here and
+  // Nav.astro already renders it (desktop dropdown, indented list on phones).
   { label: 'Contact', href: '/#contact', section: 'contact' },
 ];
 
