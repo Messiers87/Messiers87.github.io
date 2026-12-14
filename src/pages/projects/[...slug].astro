@@ -1,0 +1,141 @@
+---
+/**
+ * "/projects/<id>/" — one detail page per Markdown file in src/content/projects/.
+ *
+ * Same idea as the notes pages: getStaticPaths() returns one entry per project,
+ * and `props` carries the entry so the page can render it. The frontmatter
+ * (title, tags, repo, demo, paper, cover) fills the header; the Markdown body
+ * becomes the write-up.
+ */
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionBar from '@/components/ui/SectionBar.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Button from '@/components/ui/Button.astro';
+import TagList from '@/components/ui/TagList.astro';
+import { getProjects, type Project } from '@/lib/content';
+import '@/styles/prose.css';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { title, summary, tags, cover, repo, demo, paper } = project.data;
+const { Content } = await render(project);
+
+// Only the links this project actually has are shown.
+const links = [
+  { label: 'GitHub', href: repo },
+  { label: 'Live demo', href: demo },
+  { label: 'Paper', href: paper },
+].filter((link): link is { label: string; href: string } => Boolean(link.href));
+---
+
+<BaseLayout title={title} description={summary}>
+  <article class="screen" aria-labelledby="project-title">
+    <SectionBar title="Projects" />
+    <div class="container project-page">
+      <a class="project-page__back" href="/projects/">
+        <Icon name="arrow-left" size={20} />
+        All projects
+      </a>
+      <h1 id="project-title" class="project-page__title">
+        {title}
+      </h1>
+      <TagList tags={tags} />
+
+      {links.length > 0 && (
+        <div class="project-page__links">
+          {links.map((link, i) => (
+            <Button href={link.href} variant={i === 0 ? 'primary' : 'secondary'}>
+              {link.label} <Icon name="arrow-up-right" size={18} />
+            </Button>
+          ))}
+        </div>
+      )}
+
+      {cover && (
+        <Image
+          class="project-page__cover"
+          src={cover}
+          alt={`${title} preview`}
+          widths={[640, 1170]}
+          sizes="(max-width: 900px) 100vw, 860px"
+        />
+      )}
+
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .project-page {
+    padding-block: 40px 80px;
+  }
+  /* Cap the line length of every child for comfortable reading */
+  .project-page > * {
+    max-width: 860px;
+  }
+  .project-page__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-block: 8px;
+    color: var(--color-green);
+    font-size: var(--step-0);
+  }
+  .project-page__back :global(svg) {
+    transition: transform 0.2s var(--ease);
+  }
+  .project-page__back:hover :global(svg),
+  .project-page__back:focus-visible :global(svg) {
+    transform: translateX(-4px);
+  }
+  .project-page__back:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .project-page__title {
+    margin-block: 32px 20px;
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .project-page__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .project-page__cover {
+    width: 100%;
+    height: auto;
+    margin-top: 36px;
+    border: 2px solid #fff;
+    border-radius: var(--radius);
+  }
+
+  @media (max-width: 600px) {
+    .project-page {
+      padding-block: 28px 56px;
+    }
+    .project-page__title {
+      margin-block: 20px 16px;
+    }
+  }
+</style>

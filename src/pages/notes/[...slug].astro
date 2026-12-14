@@ -14,6 +14,7 @@ import Icon from '@/components/ui/Icon.astro';
 import { getNotes, type Note } from '@/lib/content';
 import { formatLongDate } from '@/lib/format';
 import 'katex/dist/katex.min.css';
+import '@/styles/prose.css';
 
 export const getStaticPaths = (async () => {
   const notes = await getNotes();
@@ -176,62 +177,6 @@ const { Content } = await render(note);
     color: var(--color-green);
   }
 
-  /* Markdown output isn't part of this component's markup, so the rules
-     below are wrapped in :global() — scoped to .prose by the parent selector. */
-  .prose {
-    margin-top: 40px;
-    font-weight: 400;
-    font-size: var(--step-0);
-    line-height: 1.7;
-  }
-  .prose :global(> * + *) {
-    margin-top: 1.1em;
-  }
-  .prose :global(h2),
-  .prose :global(h3) {
-    margin-top: 2em;
-    line-height: 1.3;
-  }
-  .prose :global(a) {
-    color: var(--color-green);
-    text-decoration: underline;
-  }
-  .prose :global(ul),
-  .prose :global(ol) {
-    padding-left: 1.4em;
-  }
-  .prose :global(code) {
-    font-size: 0.9em;
-    background: var(--color-btn-dark);
-    padding: 0.1em 0.35em;
-    border-radius: 4px;
-  }
-  .prose :global(pre) {
-    padding: 16px;
-    border-radius: 10px;
-    overflow-x: auto;
-  }
-  .prose :global(table) {
-    display: block; /* lets wide tables scroll on small screens */
-    overflow-x: auto;
-    border-collapse: collapse;
-    font-size: 0.9em;
-  }
-  .prose :global(th),
-  .prose :global(td) {
-    padding: 0.5em 1em 0.5em 0;
-    border-bottom: 1px solid rgba(61, 207, 145, 0.35);
-    text-align: left;
-  }
-  .prose :global(th) {
-    color: var(--color-green);
-    font-weight: 500;
-  }
-  .prose :global(.katex-display) {
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-
   /* Phones: slightly smaller body text keeps ~35–40 characters per line */
   @media (max-width: 600px) {
     .note-page {
@@ -239,10 +184,6 @@ const { Content } = await render(note);
     }
     .note-page__title {
       margin-top: 20px;
-    }
-    .prose {
-      margin-top: 28px;
-      line-height: 1.65;
     }
   }
 </style>

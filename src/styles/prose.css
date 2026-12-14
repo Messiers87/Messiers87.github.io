@@ -1,0 +1,66 @@
+/*
+ * Styles for rendered Markdown (notes and project pages).
+ * Wrap the <Content /> of a page in <div class="prose"> and import this file.
+ * It's plain global CSS because the Markdown HTML isn't part of any component's
+ * own markup, so Astro's scoped styles couldn't reach it.
+ */
+.prose {
+  margin-top: 40px;
+  font-weight: 400;
+  font-size: var(--step-0);
+  line-height: 1.7;
+}
+.prose > * + * {
+  margin-top: 1.1em;
+}
+.prose h2,
+.prose h3 {
+  margin-top: 2em;
+  line-height: 1.3;
+}
+.prose a {
+  color: var(--color-green);
+  text-decoration: underline;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose code {
+  font-size: 0.9em;
+  background: var(--color-btn-dark);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+.prose pre {
+  padding: 16px;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+.prose table {
+  display: block; /* lets wide tables scroll on small screens */
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.prose th,
+.prose td {
+  padding: 0.5em 1em 0.5em 0;
+  border-bottom: 1px solid rgba(61, 207, 145, 0.35);
+  text-align: left;
+}
+.prose th {
+  color: var(--color-green);
+  font-weight: 500;
+}
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+@media (max-width: 600px) {
+  .prose {
+    margin-top: 28px;
+    line-height: 1.65;
+  }
+}
