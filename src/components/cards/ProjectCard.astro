@@ -10,32 +10,28 @@
  * How each device reveals it:
  *   mouse    → :hover (pure CSS)
  *   keyboard → :focus-visible (pure CSS)
- *   touch    → first tap adds `.is-revealed`, second tap opens the link (small script below)
+ *   touch    → first tap adds `.is-revealed`, second tap opens the project page (small script below)
  */
 import Icon from '@/components/ui/Icon.astro';
 import TagList from '@/components/ui/TagList.astro';
 import Illustration from '@/components/illustrations/Illustration.astro';
 import { ILLUSTRATION_ACCENTS } from '@/components/illustrations/registry';
 import type { Project } from '@/lib/content';
-import { isExternal } from '@/lib/format';
 
 interface Props {
   project: Project;
 }
 
-const { title, label, summary, tags, illustration, theme, repo, demo } = Astro.props.project.data;
+const { title, label, summary, tags, illustration, theme } = Astro.props.project.data;
 const accent = illustration ? ILLUSTRATION_ACCENTS[illustration] : undefined;
-// TODO: point to `/projects/<id>/` once individual project pages exist.
-const href = demo ?? repo ?? '/projects/';
-const external = isExternal(href);
+// Every project has its own detail page, like notes do.
+const href = `/projects/${Astro.props.project.id}/`;
 ---
 
 <a
   class:list={['card', `card--${theme}`]}
   data-reveal-card
   href={href}
-  target={external ? '_blank' : undefined}
-  rel={external ? 'noopener noreferrer' : undefined}
   style={accent ? `--accent: ${accent}` : undefined}
 >
   <div class="card__art" aria-hidden="true">

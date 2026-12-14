@@ -31,6 +31,8 @@ const projects = defineCollection({
       cover: image().optional(),
       repo: z.string().optional(),
       demo: z.string().optional(),
+      /** Link to a paper or report, if there is one. */
+      paper: z.string().optional(),
       /** Exactly one project should be featured on the homepage. */
       featured: z.boolean().default(false),
       /** Lower numbers come first. */
