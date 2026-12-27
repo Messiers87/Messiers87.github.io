@@ -46,8 +46,6 @@ export const NAV_LINKS: readonly NavItem[] = [
     children: [
       { label: 'About', href: '/about/' },
       { label: 'Notes', href: '/notes/' },
-      // Local-only: `import.meta.env.DEV` is true under `npm run dev`, false in `npm run build`.
-      ...(import.meta.env.DEV ? [{ label: 'Lab', href: '/lab/' }] : []),
     ],
   },
   { label: 'Contact', href: '/#contact', section: 'contact' },
