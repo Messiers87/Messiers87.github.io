@@ -39,55 +39,26 @@ export const NAV_LINKS: readonly NavItem[] = [
   { label: 'Home', href: '/#home', section: 'home' },
   { label: 'Featured', href: '/#featured', section: 'featured' },
   { label: 'Projects', href: '/#projects', section: 'projects' },
-  { label: 'Experience', href: '/#experience', section: 'experience' },
+  { label: 'Journey', href: '/#experience', section: 'experience' },
   // "More" is a dropdown (desktop) / indented list (phones). Add pages to `children`.
   {
     label: 'More',
     children: [
       { label: 'About', href: '/about/' },
       { label: 'Notes', href: '/notes/' },
+      // Local-only: `import.meta.env.DEV` is true under `npm run dev`, false in `npm run build`.
+      ...(import.meta.env.DEV ? [{ label: 'Lab', href: '/lab/' }] : []),
     ],
   },
   { label: 'Contact', href: '/#contact', section: 'contact' },
 ];
-
-/**
- * Skills section on the homepage: one card per group, one chip per item
- * (from the CV). Edit freely; the section renders whatever is here.
- */
-export const SKILLS = [
-  {
-    title: 'Machine learning',
-    items: ['deep learning', 'CNNs', 'image classification', 'computer vision', 'model evaluation'],
-  },
-  { title: 'Languages', items: ['python', 'c++', 'javascript', 'typescript'] },
-  {
-    title: 'Data & scientific computing',
-    items: [
-      'numpy',
-      'pandas',
-      'scipy',
-      'astropy',
-      'sympy',
-      'matplotlib',
-      'data cleaning',
-      'numerical simulation',
-      'statistical analysis',
-      'SNR estimation',
-    ],
-  },
-  {
-    title: 'Tools',
-    items: ['git', 'github', 'jupyter', 'google colab', 'react', 'three.js', 'glsl', 'presto', 'psrchive'],
-  },
-] as const;
 
 /** Links shown under "Explore" in the footer. */
 export const FOOTER_LINKS = [
   { href: '/about/', label: 'About' },
   { href: '/#featured', label: 'Featured' },
   { href: '/#projects', label: 'Projects' },
-  { href: '/#experience', label: 'Experience' },
+  { href: '/#experience', label: 'Journey' },
   { href: '/notes/', label: 'Notes' },
 ] as const;
 
