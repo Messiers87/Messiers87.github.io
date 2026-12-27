@@ -1,23 +1,26 @@
 ---
 /**
- * Skills ribbon: a slim band under the hero with every skill scrolling past
- * as a marquee, so it reads as "stack at a glance" and takes ~70px, not a page.
+ * Skills ribbon: a slim band under the hero with the stack scrolling past as
+ * a marquee (~70px tall, not a whole section). Only skills that have a brand
+ * logo are shown; each group starts with a small coloured label and a divider
+ * so the hierarchy stays readable even though the logos carry their own colours.
  *
  * How the loop works (pure CSS, no JS):
  *   - the list is rendered TWICE inside one track;
  *   - the track slides left by exactly 50% of its width, then restarts;
  *   - since both halves are identical, the restart is invisible.
  * The second copy is aria-hidden so screen readers hear each skill once.
+ * Hover pauses it; "reduce motion" shows a normal wrapped list instead.
  *
- * Content comes from SKILLS in src/config/site.ts (grouped there; each group
- * gets one pastel colour here). Hover pauses it; "reduce motion" turns the
- * scrolling off and shows a normal wrapped list instead.
+ * Content comes from SKILL_GROUPS in src/config/skills.ts (add a `logo` key
+ * there to make a skill appear here).
  */
-import { SKILLS } from '@/config/site';
+import Logo from '@/components/ui/Logo.astro';
+import { SKILL_GROUPS } from '@/config/skills';
 
-const PALETTE = ['--color-orange', '--color-pink', '--color-sky', '--color-lavender'];
-const skills = SKILLS.flatMap((group, g) =>
-  group.items.map((name) => ({ name, color: PALETTE[g % PALETTE.length] })),
+// keep only skills with a logo, and drop groups left empty (e.g. Machine learning)
+const groups = SKILL_GROUPS.map((g) => ({ ...g, skills: g.skills.filter((s) => s.logo) })).filter(
+  (g) => g.skills.length,
 );
 const copies = [false, true]; // second copy is the hidden duplicate
 ---
@@ -28,10 +31,18 @@ const copies = [false, true]; // second copy is the hidden duplicate
     <div class="ribbon__track">
       {copies.map((hidden) => (
         <ul class="ribbon__list" aria-hidden={hidden ? 'true' : undefined}>
-          {skills.map((skill) => (
-            <li class="ribbon__item" style={`--skill-color: var(${skill.color})`}>
-              {skill.name}
-            </li>
+          {groups.map((group) => (
+            <>
+              <li class="ribbon__group" style={`--c: var(${group.color})`}>
+                {group.title}
+              </li>
+              {group.skills.map((s) => (
+                <li class="ribbon__item" style={`--c: var(${group.color})`}>
+                  <Logo name={s.logo!} size={22} />
+                  <span>{s.name}</span>
+                </li>
+              ))}
+            </>
           ))}
         </ul>
       ))}
@@ -42,7 +53,6 @@ const copies = [false, true]; // second copy is the hidden duplicate
 <style>
   .ribbon {
     display: flex;
-    align-items: stretch;
     border-block: 1px solid var(--color-green);
     background: var(--color-bg-deep);
     overflow: hidden;
@@ -51,7 +61,6 @@ const copies = [false, true]; // second copy is the hidden duplicate
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    /* line the label up with the page's left edge (same inset as .container) */
     padding-inline: max(var(--inset), calc((100% - var(--content-max)) / 2 + var(--inset))) 28px;
     border-right: 1px solid rgba(255, 255, 255, 0.15);
     color: var(--color-green);
@@ -64,7 +73,6 @@ const copies = [false, true]; // second copy is the hidden duplicate
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    /* soft fade at both ends so items don't just clip */
     mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
   }
   .ribbon__track {
@@ -77,26 +85,32 @@ const copies = [false, true]; // second copy is the hidden duplicate
   }
   .ribbon__list {
     display: flex;
+    align-items: center;
     flex-shrink: 0;
     list-style: none;
+  }
+
+  /* group marker: coloured small-caps label between a divider and the items */
+  .ribbon__group {
+    display: flex;
+    align-items: center;
+    margin-left: 44px;
+    padding: 4px 0 4px 16px;
+    border-left: 2px solid var(--c);
+    color: var(--c);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
   .ribbon__item {
     display: flex;
     align-items: center;
-    padding: 22px 0 22px 28px;
-    color: var(--skill-color);
-    font-size: var(--step-0);
+    gap: 10px;
+    padding: 18px 0 18px 26px;
     font-weight: 500;
     white-space: nowrap;
-  }
-  /* a small dot after each item acts as the separator */
-  .ribbon__item::after {
-    content: '';
-    width: 5px;
-    height: 5px;
-    margin-left: 28px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.25);
   }
 
   @keyframes ribbon-scroll {
@@ -104,19 +118,11 @@ const copies = [false, true]; // second copy is the hidden duplicate
       transform: translateX(-50%);
     }
   }
-
-  /* Phones: tighter band */
   @media (max-width: 600px) {
     .ribbon__label {
       padding-inline: 16px 14px;
-      letter-spacing: 0.1em;
-    }
-    .ribbon__item {
-      padding-block: 18px;
     }
   }
-
-  /* Reduced motion: no scrolling. Show one wrapped list, drop the duplicate. */
   @media (prefers-reduced-motion: reduce) {
     .ribbon {
       flex-direction: column;
@@ -139,8 +145,8 @@ const copies = [false, true]; // second copy is the hidden duplicate
     .ribbon__list[aria-hidden='true'] {
       display: none;
     }
-    .ribbon__item {
-      padding-block: 10px;
+    .ribbon__group {
+      margin-left: 12px;
     }
   }
 </style>
