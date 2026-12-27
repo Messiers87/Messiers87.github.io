@@ -116,6 +116,11 @@ const isCurrentPage = (href?: string) => !!href && !href.includes('#') && href =
   /* ---------- "More" dropdown (desktop) ---------- */
   .more {
     position: relative;
+    /* The padding extends the hover area down to the menu, so the pointer never
+       leaves `.more` while crossing the gap; the negative margin cancels it out
+       so the nav layout doesn't move. */
+    padding-bottom: 12px;
+    margin-bottom: -12px;
   }
   .more__button {
     display: inline-flex;
@@ -131,7 +136,7 @@ const isCurrentPage = (href?: string) => !!href && !href.includes('#') && href =
   .more__menu {
     display: none;
     position: absolute;
-    top: calc(100% + 12px);
+    top: 100%;
     right: -16px;
     min-width: 170px;
     padding: 8px;
