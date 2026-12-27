@@ -1,6 +1,6 @@
 # Sandeep Kumar Das · Portfolio
 
-Finally after years of procrastination, and my rotting figma design with the help of claude we present here my first official portfolio **site → [messiers87.github.io](https://messiers87.github.io)**
+Finally after years of procrastination, and my design rotting in figma about 1-2 years with the help of claude, I present here my first official portfolio!
 
 <!--
   TODO(you): 2–3 sentences in your own voice. Who you are, what you work on,
@@ -14,11 +14,8 @@ Finally after years of procrastination, and my rotting figma design with the hel
      save it as docs/screenshot.png and uncomment the next line. -->
 <!-- ![Homepage screenshot](docs/screenshot.png) -->
 
-## What's inside
-
-- **Projects:** a black hole raytracer, eccentric binary pulsar detectability, and pulsar searches with SPOTLIGHT.
-- **Notes:** short write-ups on general relativity, pulsars and gravitational waves, with LaTeX rendered by KaTeX.
-- **Small extras:** click-to-copy email, and a crewmate that follows your cursor.
+## What's inside?
+Checkout yourself **here → [messiers87.github.io](https://messiers87.github.io)**
 
 ## Built with
 
@@ -36,35 +33,30 @@ npm run build     # static site → dist/
 npm run preview   # serve the build locally
 ```
 
-## Adding content
-
-| To…                               | Edit                                           |
-| --------------------------------- | ---------------------------------------------- |
-| write a note                      | add `src/content/notes/<slug>.md`              |
-| add or edit a project             | `src/content/projects/<slug>.md`               |
-| change email / social links       | `src/config/site.ts`                           |
-| change colours or spacing         | `src/styles/tokens.css`                        |
-| update the CV                     | replace `public/cv.pdf`                        |
-| turn off the cursor buddy         | `FEATURES.cursorBuddy` in `src/config/site.ts` |
-| tune or turn off the status light | `STATUS` in `src/config/site.ts`               |
-
-Frontmatter is validated by `src/content.config.ts`, so a missing or misspelt field fails the build
-with a message pointing at the file.
-
 <details>
 <summary>Project structure</summary>
 
 ```
 src/
-├── config/site.ts         # name, email, links, feature flags
+├── config/site.ts         # name, email, nav and social links, feature flags
 ├── content.config.ts      # collection schemas (zod)
 ├── content/               # projects/*.md, notes/*.md
 ├── layouts/               # BaseLayout: <head>, fonts, nav, footer
-├── components/            # layout/, sections/, cards/, illustrations/, ui/, fun/
-├── pages/                 # file-based routes: /, /projects/, /notes/, /notes/<slug>/
+├── components/
+│   ├── layout/            # Nav, Footer
+│   ├── sections/          # Hero, SkillsRibbon, Featured, Projects, Journey, Notes
+│   ├── cards/             # FeaturedCard, ProjectCard, NoteRow
+│   ├── experience/        # Journey pulse-train diagram + its event data
+│   ├── illustrations/     # per-project SVG art
+│   ├── backgrounds/       # SpacetimeGrid canvas
+│   ├── ui/                # Button, SectionBar, TagList, Icon, StatusLight, …
+│   └── fun/               # CursorBuddy
+├── pages/                 # routes: /, /about/, /projects/, /projects/<id>/,
+│                          #         /notes/, /notes/<slug>/, /404, /status.json
 ├── lib/                   # content queries, formatting helpers
-└── styles/                # tokens.css, global.css
-public/                    # cv.pdf, images (served as-is)
+├── assets/                # fonts and images processed by Astro
+└── styles/                # tokens.css, global.css, prose.css
+public/                    # cv.pdf, staticBH.mp4, robots.txt, images (served as-is)
 ```
 
 </details>
