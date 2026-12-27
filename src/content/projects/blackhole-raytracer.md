@@ -6,6 +6,7 @@ tags: [REACT, THREE.JS]
 illustration: blackhole
 theme: light
 cover: ../../assets/images/blackhole.png
+video: /staticBH.mp4
 repo: https://github.com/Messiers87/grstaticBH
 demo: https://static-blackhole.vercel.app
 featured: true
