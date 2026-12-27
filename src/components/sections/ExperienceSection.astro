@@ -1,0 +1,26 @@
+---
+/**
+ * Experience: a pulsar-style signal over time, one pulse per event, with the
+ * college years as the steady band underneath. Click a pulse to read about it.
+ * The events live in src/components/experience/journey-data.ts.
+ */
+import SectionBar from '@/components/ui/SectionBar.astro';
+import PulseTrain from '@/components/experience/PulseTrain.astro';
+---
+
+<section class="screen" id="experience" aria-labelledby="experience-title">
+  <SectionBar title="Experience" id="experience-title" />
+  <div class="container exp__body">
+    <PulseTrain />
+  </div>
+</section>
+
+<style>
+  .exp__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 48px;
+  }
+</style>

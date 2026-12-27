@@ -18,5 +18,5 @@ How much signal do we lose when a pulsar is whipping around a companion on an ec
 - **Reproduced published results** (Bagchi et al., 2013) on pulsar signal degradation using
   realistic parameters and observation-time weighting.
 
-_Research student at IMSc Chennai under Dr. Manjari Bagchi, August 2025 – January 2026._
+_Remote research student at IMSc Chennai under Dr. Manjari Bagchi, August 2025 – January 2026._
 Code: [github.com/Messiers87/binary-pulsar-analysis](https://github.com/Messiers87/binary-pulsar-analysis).

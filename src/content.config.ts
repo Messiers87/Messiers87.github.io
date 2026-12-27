@@ -29,6 +29,8 @@ const projects = defineCollection({
       theme: z.enum(['light', 'dark']).default('light'),
       /** Full-bleed image for the featured card, relative to the .md file (e.g. src/assets/images/…). */
       cover: image().optional(),
+      /** Looping, muted video that plays over the cover on the featured card (a file in public/, e.g. "/demo.mp4"). */
+      video: z.string().optional(),
       repo: z.string().optional(),
       demo: z.string().optional(),
       /** Link to a paper or report, if there is one. */

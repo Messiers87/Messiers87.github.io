@@ -1,0 +1,179 @@
+---
+/**
+ * Shared frame for the journey diagrams: the diagram goes in the default slot,
+ * the detail panels (one per event) are rendered beside / below it.
+ *
+ * Any element inside the diagram with `data-event="<id>"` is clickable:
+ * hover, click or keyboard focus shows that event's panel and marks the
+ * element `.is-active`. The script also adds `journey--anim` + `is-drawn` once
+ * the diagram scrolls into view, so each diagram can animate itself in
+ * (skipped for "reduce motion").
+ */
+import { EVENTS, DEFAULT_ACTIVE } from './journey-data';
+
+interface Props {
+  hint?: string;
+  /** "side": diagram left, panel right. "stack": wide diagram with the panel underneath. */
+  layout?: 'side' | 'stack';
+}
+const { hint = 'Click a mark on the diagram to read about it.', layout = 'side' } = Astro.props;
+---
+
+<div class:list={['journey', { 'journey--stack': layout === 'stack' }]}>
+  <div class="journey__diagram">
+    <slot />
+  </div>
+
+  <div class="journey__panels" aria-live="polite">
+    {EVENTS.map((e) => (
+      <article class:list={['journey__panel', { 'is-active': e.id === DEFAULT_ACTIVE }]} data-panel={e.id}>
+        <p class="journey__when">{e.when}</p>
+        <h3 class="journey__title">{e.title}</h3>
+        <p class="journey__org">{e.org}</p>
+        <ul class="journey__points">
+          {e.points.map((p) => (
+            <li>{p}</li>
+          ))}
+        </ul>
+      </article>
+    ))}
+    <p class="journey__hint">{hint}</p>
+  </div>
+</div>
+
+<noscript>
+  <style>
+    .journey__panel {
+      display: block !important;
+    }
+    .journey__hint {
+      display: none;
+    }
+  </style>
+</noscript>
+
+<style>
+  .journey {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .journey__diagram :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .journey__panels {
+    position: sticky;
+    top: calc(var(--bar-height) + 24px);
+    min-height: 260px;
+    padding: 28px;
+    background: var(--color-bg-deep);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius);
+  }
+  .journey__panel {
+    display: none;
+  }
+  .journey__panel.is-active {
+    display: block;
+    animation: journey-in 0.3s var(--ease);
+  }
+  @keyframes journey-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .journey__when {
+    color: var(--color-green);
+    font-size: var(--step--1);
+    letter-spacing: 0.04em;
+  }
+  .journey__title {
+    margin-top: 10px;
+    font-size: var(--step-2);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  .journey__org {
+    margin-top: 6px;
+    opacity: 0.75;
+  }
+  .journey__points {
+    margin-top: 18px;
+    padding-left: 1.2em;
+    line-height: 1.5;
+  }
+  .journey__points li + li {
+    margin-top: 8px;
+  }
+  .journey__hint {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: var(--step--1);
+    opacity: 0.55;
+  }
+
+  .journey--stack {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .journey--stack .journey__panels {
+    position: static;
+    min-height: 0;
+  }
+
+  @media (max-width: 900px) {
+    .journey {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .journey__panels {
+      position: static;
+      padding: 22px;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.journey').forEach((root) => {
+    const marks = root.querySelectorAll<SVGElement>('[data-event]');
+    const panels = root.querySelectorAll<HTMLElement>('[data-panel]');
+
+    const show = (id: string) => {
+      marks.forEach((m) => m.classList.toggle('is-active', m.dataset.event === id));
+      panels.forEach((p) => p.classList.toggle('is-active', p.dataset.panel === id));
+    };
+
+    marks.forEach((mark) => {
+      const id = mark.dataset.event ?? '';
+      mark.addEventListener('click', () => show(id));
+      mark.addEventListener('mouseenter', () => show(id));
+      mark.addEventListener('focus', () => show(id));
+      mark.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          show(id);
+        }
+      });
+    });
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.add('journey--anim');
+      new IntersectionObserver(
+        (entries, obs) => {
+          if (entries[0].isIntersecting) {
+            root.classList.add('is-drawn');
+            obs.disconnect();
+          }
+        },
+        { threshold: 0.25 },
+      ).observe(root);
+    }
+  });
+</script>
