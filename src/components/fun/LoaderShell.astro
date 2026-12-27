@@ -1,0 +1,145 @@
+---
+/**
+ * Shared frame for the "sticker" loaders (LoaderNova, LoaderRocket).
+ *
+ * It draws everything that is NOT the illustration: the dark overlay, the brand line,
+ * the "landing page only" logic and the exit (the overlay shrinks to a point at the
+ * centre, so the site appears from where the story ended). Only the sticker
+ * illustration is shown, with no card around it.
+ *
+ * The illustration itself is passed in through the default slot, so each loader only
+ * contains its own scene. Design notes: loader-design-notes.md (local, gitignored).
+ */
+interface Props {
+  /** milliseconds the story needs before the page may be revealed */
+  duration: number;
+  /** Lab only: render just the overlay so a preview page can replay it. */
+  preview?: boolean;
+}
+const { duration, preview = false } = Astro.props;
+---
+
+<div class="loader" data-loader data-duration={duration} aria-hidden="true">
+  <div class="art">
+    <slot />
+  </div>
+  <p class="loader__brand">
+    Messiers87 // <span>PORTFOLIO</span>
+  </p>
+</div>
+
+{!preview && (
+  <>
+    <script is:inline>
+      (function () {
+        // Play on the landing page only, on every fresh load AND reload, but not when
+        // the visitor arrives by clicking an internal link (or back/forward).
+        var root = document.documentElement;
+        var nav = performance.getEntriesByType('navigation')[0];
+        var type = nav ? nav.type : 'navigate';
+        var internal = false;
+        try {
+          internal = !!document.referrer && new URL(document.referrer).origin === location.origin;
+        } catch (e) {}
+        var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var show =
+          location.pathname === '/' && !calm && type !== 'back_forward' && (type === 'reload' || !internal);
+        root.classList.add(show ? 'is-loading' : 'no-loader');
+      })();
+    </script>
+    <noscript>
+      <style is:inline>
+        .loader {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+  </>
+)}
+
+<style>
+  .loader {
+    position: fixed;
+    --art: min(510px, 90vw, 60vh);
+    inset: 0;
+    z-index: var(--z-loader);
+    display: grid;
+    place-content: center;
+    background: var(--color-bg-deep);
+    overflow: hidden;
+    clip-path: circle(150% at 50% 50%);
+    transition: clip-path 1s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  :global(.no-loader) .loader {
+    display: none;
+  }
+  .loader.is-done {
+    clip-path: circle(0% at 50% 50%);
+    pointer-events: none;
+  }
+  :global(html.is-loading) {
+    overflow: hidden;
+  }
+
+  /* the illustration, sized like the art inside a Projects card but bigger */
+  .art {
+    width: var(--art);
+    opacity: 0;
+    animation: shell-pop 0.55s 0.05s cubic-bezier(0.2, 1.5, 0.4, 1) forwards;
+  }
+  .art :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .loader__brand {
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    top: calc(50% + var(--art) / 2 + 48px);
+    font-size: var(--step-0);
+    font-weight: 500;
+    opacity: 0;
+    animation: shell-fade 0.5s 0.5s forwards;
+  }
+  .loader__brand span {
+    color: var(--color-green);
+  }
+  .loader.is-done .art {
+    transition:
+      scale 0.6s cubic-bezier(0.65, 0, 0.35, 1),
+      rotate 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+    scale: 0.8;
+    rotate: -4deg;
+  }
+
+  @keyframes shell-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.8) rotate(-4deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes shell-fade {
+    to {
+      opacity: 1;
+    }
+  }
+  @media (max-height: 560px) {
+    .loader__brand {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { runLoader } from './loader-core';
+  const loader = document.querySelector<HTMLElement>('[data-loader]');
+  if (loader) runLoader(loader, Number(loader.dataset.duration) || 3000);
+</script>
