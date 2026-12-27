@@ -107,14 +107,15 @@ export const EVENTS: JourneyEvent[] = [
   },
   {
     id: 'spotlight',
-    short: 'SPOTLIGHT thesis',
+    short: 'SPOTLIGHT Thesis',
     start: ym(2026, 6),
     when: 'June 2026 – present',
     title: 'MS Thesis Researcher: Pulsar Search with SPOTLIGHT',
     org: 'NCRA-TIFR, Pune',
     points: [
-      'Python pipeline (Pandas, Astropy) for uGMRT observations: catalog cleaning, flux, rms noise and SNR estimation.',
-      'Building a census of known in-beam sources for the SPOTLIGHT FFT-PC pulsar search pipeline.',
+      'Python workflow (Pandas, Astropy, PRESTO) for uGMRT observations: catalog cleaning, flux, rms noise and SNR estimation.',
+      'Built a census of known in-beam sources for the SPOTLIGHT FFT-PC pulsar search pipeline.',
+      'Currently trying to find new pulsars doing blind search using PC and IA Beam pulsar search pipelines.',
     ],
     color: '--color-green',
   },

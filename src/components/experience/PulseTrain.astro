@@ -104,7 +104,7 @@ const yearTicks = [2021, 2022, 2023, 2024, 2025, 2026, 2027];
           rx="4.5"
         />
         <text class="band-label" x={x(iiser.start) + 14} y="262">
-          IISER Pune · BS-MS (the main thread)
+          IISER Pune · BS-MS Physics
         </text>
       </g>
 
@@ -153,6 +153,12 @@ const yearTicks = [2021, 2022, 2023, 2024, 2025, 2026, 2027];
   }
   .pt svg {
     min-width: 760px;
+  }
+  /* on narrow screens, fade the right edge to show the chart scrolls sideways */
+  @media (max-width: 900px) {
+    .pt {
+      mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    }
   }
   .tick {
     stroke: rgba(255, 255, 255, 0.07);
