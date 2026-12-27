@@ -99,6 +99,8 @@ export const STATUS = {
 export const FEATURES = {
   /** Little crewmate that follows the mouse cursor (desktop only). */
   cursorBuddy: true,
+  /** Stellar-collapse intro screen: plays on the landing page only, on every load and reload. */
+  loader: true,
   /** Animated spacetime grid behind the landing section. */
   spacetimeBackground: true,
 } as const;

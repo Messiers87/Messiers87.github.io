@@ -1,0 +1,315 @@
+---
+/**
+ * Loader D: "Stellar collapse", drawn in the project-card sticker style.
+ *
+ * Sticker rules (see src/components/illustrations/BlackHole.astro): flat fills only,
+ * every shape drawn twice with <use>, the first copy with a thick white stroke (the
+ * die-cut border). No gradients, no glows. Palette: the black-hole card's oranges and
+ * yellows plus the purple/cyan/lime of the pulsar cards for the debris.
+ *
+ * Story (seconds after load): 0.3 star fades in and swells with heat marks,
+ * 2.1 collapse and a comic-book BURST pops with a dashed shock ring and tumbling
+ * debris, 2.9 everything is pulled back into one small point, 3.4 the shell reveals
+ * the page from that point. Pure CSS, only `transform`/`opacity` are animated.
+ *
+ * The frame (card, label bar, once-per-session logic, exit) is LoaderShell.astro.
+ */
+import LoaderShell from './LoaderShell.astro';
+
+interface Props {
+  preview?: boolean;
+}
+const { preview = false } = Astro.props;
+
+// jagged comic burst: alternate long and short spikes around the centre (0,0)
+const burstPoints = (outer: number, inner: number, spikes: number, wobble: number) =>
+  Array.from({ length: spikes * 2 }, (_, i) => {
+    const r = i % 2 === 0 ? outer + ((i / 2) % 3) * wobble : inner;
+    const a = (i * Math.PI) / spikes - Math.PI / 2;
+    return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`;
+  }).join(' ');
+const burstBig = burstPoints(66, 40, 14, 6);
+const burstSmall = burstPoints(44, 26, 10, 4);
+
+// short "heat" dashes around the swelling star
+const heat = Array.from({ length: 10 }, (_, i) => i * 36);
+
+// debris: which shape, colour, size, direction and how far it flies
+const SHAPES = ['tri', 'sq', 'dot', 'dia'];
+const COLORS = ['#6c5cff', '#9ff3ff', '#b8f53d', '#ff8a3d', '#ffd166'];
+const chunks = Array.from({ length: 11 }, (_, i) => ({
+  shape: SHAPES[i % SHAPES.length],
+  color: COLORS[i % COLORS.length],
+  size: 1 + (i % 3) * 0.3,
+  angle: Math.round(i * 32.7 + (i % 2) * 9),
+  dist: 86 + (i % 4) * 16,
+  delay: Number(((i % 4) * 0.03).toFixed(2)),
+}));
+---
+
+<LoaderShell duration={2900} preview={preview}>
+  <svg viewBox="0 0 200 200" role="img" aria-label="A star collapsing and exploding">
+    <defs>
+      <path id="nv-spark" d="M0 -9 L2.5 -2.5 L9 0 L2.5 2.5 L0 9 L-2.5 2.5 L-9 0 L-2.5 -2.5 Z"></path>
+      <path id="nv-tri" d="M0 -9 L9 7 L-9 7 Z"></path>
+      <rect id="nv-sq" x="-7" y="-7" width="14" height="14" rx="2"></rect>
+      <circle id="nv-dot" r="7"></circle>
+      <path id="nv-dia" d="M0 -10 L7 0 L0 10 L-7 0 Z"></path>
+      <g id="nv-star">
+        <circle r="34" fill="#ff8a3d"></circle>
+        <circle r="21" fill="#ffd166"></circle>
+        <circle cx="-8" cy="-9" r="6" fill="#fff6d6"></circle>
+      </g>
+      <g id="nv-burst">
+        <polygon points={burstBig} fill="#ffd166"></polygon>
+      </g>
+    </defs>
+
+    <g transform="translate(100 100)">
+      <!-- line art behind everything: dashed shock ring -->
+      <circle
+        class="nv-ring"
+        r="40"
+        fill="none"
+        stroke="#fff"
+        stroke-width="4"
+        stroke-dasharray="8 8"
+        stroke-linecap="round"
+      ></circle>
+
+      <!-- the star, with heat dashes that tremble around it -->
+      <g class="nv-star">
+        <g class="nv-heat" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.6">
+          {heat.map((a) => (
+            <path d="M0 -47 V-57" transform={`rotate(${a})`}></path>
+          ))}
+        </g>
+        <use href="#nv-star" stroke="#fff" stroke-width="12" stroke-linejoin="round"></use>
+        <use href="#nv-star"></use>
+      </g>
+
+      <!-- the explosion: a big burst with a smaller one on top -->
+      <g class="nv-burst">
+        <g transform="rotate(-8)">
+          <use href="#nv-burst" stroke="#fff" stroke-width="12" stroke-linejoin="round"></use>
+          <use href="#nv-burst"></use>
+        </g>
+        <polygon points={burstSmall} fill="#ff8a3d" transform="rotate(14)"></polygon>
+        <circle r="13" fill="#fff6d6"></circle>
+      </g>
+
+      <!-- debris: each chunk flies out along its angle and comes back -->
+      {chunks.map((c) => (
+        <g class="nv-chunk" style={`--a:${c.angle}deg;--d:${c.dist}px;--delay:${c.delay}s`}>
+          <g transform={`scale(${c.size})`}>
+            <use
+              href={`#nv-${c.shape}`}
+              fill={c.color}
+              stroke="#fff"
+              stroke-width="9"
+              stroke-linejoin="round"
+            />
+            <use href={`#nv-${c.shape}`} fill={c.color} />
+          </g>
+        </g>
+      ))}
+
+      <!-- sparkles that pop with the blast -->
+      <use class="nv-pop nv-pop--1" href="#nv-spark" x="-62" y="-52" fill="#fff"></use>
+      <use
+        class="nv-pop nv-pop--2"
+        href="#nv-spark"
+        x="64"
+        y="40"
+        fill="#ffd166"
+        stroke="#fff"
+        stroke-width="4"
+      ></use>
+      <use class="nv-pop nv-pop--3" href="#nv-spark" x="56" y="-62" fill="#6c5cff"></use>
+
+      <!-- what is left: one small dense point -->
+      <g class="nv-remnant">
+        <circle r="9" fill="#fff"></circle>
+        <circle r="5" fill="#0d0a09"></circle>
+      </g>
+    </g>
+  </svg>
+</LoaderShell>
+
+<style>
+  /* every animated piece scales/rotates about its own centre */
+  .nv-star,
+  .nv-burst,
+  .nv-ring,
+  .nv-remnant,
+  .nv-pop {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .nv-chunk {
+    transform-origin: 0 0;
+    opacity: 0;
+    animation: nv-chunk 1.25s var(--delay) cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+    animation-delay: calc(2.1s + var(--delay));
+  }
+
+  /* 1) the star swells, wobbles, over-swells (anticipation) and then crashes inward */
+  .nv-star {
+    opacity: 0;
+    animation: nv-star 2s 0.3s forwards;
+  }
+  .nv-heat {
+    animation: nv-tremble 0.14s linear infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* 2) the blast */
+  .nv-burst {
+    scale: 0;
+    animation: nv-boom 0.5s 2.1s cubic-bezier(0.2, 1.6, 0.4, 1) forwards;
+  }
+  :global(.loader.is-done) .nv-burst {
+    animation:
+      nv-boom 0s forwards,
+      /* hold it at full size */ nv-suck 1s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  }
+  .nv-ring {
+    opacity: 0;
+    animation: nv-ring 0.9s 2.1s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+  }
+  .nv-pop {
+    scale: 0;
+    animation: nv-pop 0.9s ease-out forwards;
+  }
+  .nv-pop--1 {
+    animation-delay: 2.2s;
+  }
+  .nv-pop--2 {
+    animation-delay: 2.3s;
+  }
+  .nv-pop--3 {
+    animation-delay: 2.4s;
+  }
+
+  /* 3) the point everything falls back into */
+  .nv-remnant {
+    scale: 0;
+    animation: nv-remnant 0.4s 3.05s cubic-bezier(0.2, 1.8, 0.4, 1) forwards;
+  }
+
+  @keyframes nv-star {
+    0% {
+      opacity: 0;
+      scale: 0.5;
+      rotate: 0deg;
+    }
+    10% {
+      opacity: 1;
+      scale: 0.85;
+    }
+    30% {
+      scale: 0.95;
+      rotate: -5deg;
+    }
+    50% {
+      scale: 1.08;
+      rotate: 5deg;
+    }
+    68% {
+      scale: 1.22;
+      rotate: -4deg;
+    }
+    82% {
+      scale: 1.4; /* the wind-up: bigger just before it falls */
+      rotate: 0deg;
+      animation-timing-function: cubic-bezier(0.7, 0, 1, 0.5);
+    }
+    92% {
+      opacity: 1;
+      scale: 0.06;
+    }
+    100% {
+      opacity: 0;
+      scale: 0.06;
+    }
+  }
+  @keyframes nv-tremble {
+    from {
+      translate: -0.8px 0.4px;
+    }
+    to {
+      translate: 0.8px -0.4px;
+    }
+  }
+  @keyframes nv-boom {
+    0% {
+      scale: 0;
+      rotate: -25deg;
+    }
+    100% {
+      scale: 1;
+      rotate: 0deg;
+    }
+  }
+  @keyframes nv-suck {
+    0% {
+      scale: 1;
+      rotate: 0deg;
+    }
+    100% {
+      scale: 0;
+      rotate: 60deg;
+    }
+  }
+  @keyframes nv-ring {
+    0% {
+      opacity: 0.8;
+      scale: 0.5;
+    }
+    100% {
+      opacity: 0;
+      scale: 2.6;
+    }
+  }
+  @keyframes nv-pop {
+    0% {
+      scale: 0;
+      rotate: -30deg;
+    }
+    35% {
+      scale: 1.4;
+      rotate: 0deg;
+    }
+    75% {
+      scale: 1;
+    }
+    100% {
+      scale: 0;
+      rotate: 40deg;
+    }
+  }
+  @keyframes nv-chunk {
+    0% {
+      opacity: 1;
+      transform: rotate(var(--a)) translateX(0) rotate(0deg) scale(0.4);
+    }
+    40% {
+      opacity: 1;
+      transform: rotate(var(--a)) translateX(var(--d)) rotate(220deg) scale(1);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+    }
+    100% {
+      opacity: 0;
+      transform: rotate(var(--a)) translateX(0) rotate(430deg) scale(0.2);
+    }
+  }
+  @keyframes nv-remnant {
+    from {
+      scale: 0;
+    }
+    to {
+      scale: 1;
+    }
+  }
+</style>

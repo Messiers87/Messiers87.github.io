@@ -65,6 +65,7 @@
   --z-buddy: 1;
   --z-content: 2;
   --z-nav: 10;
+  --z-loader: 100; /* the intro screen covers everything, even the nav */
 }
 
 /* Phones: a slimmer nav/section bar leaves more of the small screen for content */
