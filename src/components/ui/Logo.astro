@@ -1,0 +1,38 @@
+---
+/**
+ * One brand logo. Most are inline SVG paths tinted with the brand colour
+ * (light if the brand colour is dark); Matplotlib and Astropy are multi-colour,
+ * so they are plain SVG files shown with <img>.
+ */
+import { LOGOS } from '@/config/logos';
+import matplotlib from '@/assets/logos/matplotlib.svg';
+import astropy from '@/assets/logos/astropy.svg';
+import { logoColor, type LogoKey } from '@/config/skills';
+
+interface Props {
+  name: LogoKey;
+  size?: number;
+}
+const { name, size = 28 } = Astro.props;
+
+const FILES = { matplotlib, astropy } as const;
+const file = name === 'matplotlib' || name === 'astropy' ? FILES[name] : undefined;
+const logo = file ? undefined : LOGOS[name as keyof typeof LOGOS];
+---
+
+{file ? (
+  <img src={file.src} width={size} height={size} alt={name} loading="lazy" decoding="async" />
+) : (
+  logo && (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill={logoColor(logo.hex)}
+      role="img"
+      aria-label={logo.title}
+    >
+      <path d={logo.path}></path>
+    </svg>
+  )
+)}
