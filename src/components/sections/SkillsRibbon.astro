@@ -1,0 +1,146 @@
+---
+/**
+ * Skills ribbon: a slim band under the hero with every skill scrolling past
+ * as a marquee, so it reads as "stack at a glance" and takes ~70px, not a page.
+ *
+ * How the loop works (pure CSS, no JS):
+ *   - the list is rendered TWICE inside one track;
+ *   - the track slides left by exactly 50% of its width, then restarts;
+ *   - since both halves are identical, the restart is invisible.
+ * The second copy is aria-hidden so screen readers hear each skill once.
+ *
+ * Content comes from SKILLS in src/config/site.ts (grouped there; each group
+ * gets one pastel colour here). Hover pauses it; "reduce motion" turns the
+ * scrolling off and shows a normal wrapped list instead.
+ */
+import { SKILLS } from '@/config/site';
+
+const PALETTE = ['--color-orange', '--color-pink', '--color-sky', '--color-lavender'];
+const skills = SKILLS.flatMap((group, g) =>
+  group.items.map((name) => ({ name, color: PALETTE[g % PALETTE.length] })),
+);
+const copies = [false, true]; // second copy is the hidden duplicate
+---
+
+<section class="ribbon" aria-label="Skills">
+  <h2 class="ribbon__label">Skills</h2>
+  <div class="ribbon__viewport">
+    <div class="ribbon__track">
+      {copies.map((hidden) => (
+        <ul class="ribbon__list" aria-hidden={hidden ? 'true' : undefined}>
+          {skills.map((skill) => (
+            <li class="ribbon__item" style={`--skill-color: var(${skill.color})`}>
+              {skill.name}
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .ribbon {
+    display: flex;
+    align-items: stretch;
+    border-block: 1px solid var(--color-green);
+    background: var(--color-bg-deep);
+    overflow: hidden;
+  }
+  .ribbon__label {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    /* line the label up with the page's left edge (same inset as .container) */
+    padding-inline: max(var(--inset), calc((100% - var(--content-max)) / 2 + var(--inset))) 28px;
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--color-green);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .ribbon__viewport {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    /* soft fade at both ends so items don't just clip */
+    mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  }
+  .ribbon__track {
+    display: flex;
+    width: max-content;
+    animation: ribbon-scroll 70s linear infinite;
+  }
+  .ribbon__viewport:hover .ribbon__track {
+    animation-play-state: paused;
+  }
+  .ribbon__list {
+    display: flex;
+    flex-shrink: 0;
+    list-style: none;
+  }
+  .ribbon__item {
+    display: flex;
+    align-items: center;
+    padding: 22px 0 22px 28px;
+    color: var(--skill-color);
+    font-size: var(--step-0);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  /* a small dot after each item acts as the separator */
+  .ribbon__item::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    margin-left: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  @keyframes ribbon-scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Phones: tighter band */
+  @media (max-width: 600px) {
+    .ribbon__label {
+      padding-inline: 16px 14px;
+      letter-spacing: 0.1em;
+    }
+    .ribbon__item {
+      padding-block: 18px;
+    }
+  }
+
+  /* Reduced motion: no scrolling. Show one wrapped list, drop the duplicate. */
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon {
+      flex-direction: column;
+    }
+    .ribbon__label {
+      padding-block: 14px 0;
+      border-right: 0;
+    }
+    .ribbon__viewport {
+      mask-image: none;
+    }
+    .ribbon__track {
+      animation: none;
+      width: auto;
+    }
+    .ribbon__list {
+      flex-wrap: wrap;
+      padding-inline: 16px;
+    }
+    .ribbon__list[aria-hidden='true'] {
+      display: none;
+    }
+    .ribbon__item {
+      padding-block: 10px;
+    }
+  }
+</style>
