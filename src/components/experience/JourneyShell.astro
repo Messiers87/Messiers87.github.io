@@ -130,12 +130,26 @@ const { hint = 'Click a mark on the diagram to read about it.', layout = 'side' 
 
   @media (max-width: 900px) {
     .journey {
-      grid-template-columns: 1fr;
+      /* minmax(0, …) lets the column shrink below the chart's 760px minimum, so
+         the chart scrolls inside its own box instead of widening the whole page */
+      grid-template-columns: minmax(0, 1fr);
       gap: 24px;
     }
     .journey__panels {
       position: static;
       padding: 22px;
+    }
+  }
+  @media (max-width: 600px) {
+    .journey__panels {
+      padding: 18px;
+    }
+    .journey__title {
+      font-size: var(--step-1);
+    }
+    .journey__points {
+      margin-top: 14px;
+      font-size: var(--step--1);
     }
   }
 </style>
